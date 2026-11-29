@@ -1,5 +1,5 @@
 # ADR-0015: Totalizadores dentro de "Hacer inventario"
-Estado: Aceptado · Fecha: 2026-10-26 · **Reemplazado en parte por ADR-0053** (ronda 39: un solo selector, solo Compra y Venta, sin «Perdidos asumidos» ni «A responder al líder»)
+Estado: Aceptado · Fecha: 2026-10-26 · **Reemplazado en parte por ADR-0053** (rondas 39 y 42: un solo selector, solo Precio colportor y Precio público, sin «Perdidos asumidos» ni «A responder al líder»)
 
 ## Contexto
 El texto original pedía los 8 totalizadores "cada uno en su propio apartado". El dueño aclaró que los abría esporádicamente, que **no quiere cifras de dinero a la vista** (es la emoción del cuadre con el líder) y que podría pedir borrar totalizadores en el futuro. Además existe el proceso "Hacer inventario" con dos vistas (Inventario = culturales; TODOS = culturales + religiosos).

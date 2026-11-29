@@ -387,6 +387,8 @@ REGLAS DE COPY: "Por cobrar", "Cobrado", "Entregado" (nunca "Sin reclamar", "Rec
 
 ## Prompt — módulo Hacer inventario, escritorio (ronda 39)
 
+> **Ajustado en la ronda 42** (sección siguiente): columnas Vendidos · En inventario · Total, el perdido suma en Vendidos con marca, y las cifras son Precio colportor y Precio público. Donde choquen, manda la ronda 42.
+
 Pegar en un chat de diseño nuevo, en el mismo proyecto, con la skill `colportor-diseno`. Adjuntar la captura de la tabla de Notion del dueño (`04-diseno/referencias/ref-5-notion-hacer-inventario.png`). Reglas: BR-COPY-14, BR-GOAL-02..07 y ADR-0053. Primero **ESCRITORIO claro**; el celular y el oscuro, cuando el dueño elija. **Pegar todo lo que sigue:**
 
 ```
@@ -460,4 +462,54 @@ pantallas reales, se hace el celular y luego el oscuro.
 
 REGLAS DE COPY: "En físico" (nunca "En inventario"), "Recibidos", "Vendidos", "Compra", "Venta",
 "Copiar resumen", "con novedad", "perdido". "Título" es el libro; "Ejemplar" es la unidad.
+```
+
+## Prompt — Hacer inventario, ajustes a la propuesta de escritorio (ronda 42)
+
+Pegar en el chat de diseño donde está la propuesta. Reglas: BR-COPY-14, BR-GOAL-05, BR-GOAL-07 y ADR-0053 (ajustados en la ronda 42). **Pegar todo lo que sigue:**
+
+```
+Ajustes del dueño a la propuesta de Hacer inventario (escritorio, claro). Ronda 42: el proyecto ya está
+actualizado (BR-COPY-14, BR-GOAL-05, BR-GOAL-07, ADR-0053 y esta sección de PROMPT-CLAUDE-DESIGN.md).
+Vuelve a leerlos antes de tocar nada; donde algo choque con la ronda 39, manda la ronda 42.
+Trabaja sobre la propuesta que ya tienes, en la pestaña "Propuestas"; no hagas pantallas reales hasta
+que yo elija. Si en el lienzo siguen el componente HacerInventarioEscritorio y los tableros
+Hacer-inventario-d-* con las reglas viejas (A responder al líder, Inventario TODOS, 8 columnas,
+Minibooks), bórralos y quítalos de canvas.json.
+
+1) Columnas: "Título · Vendidos · En inventario · Total" (como están). Cada fila CUADRA:
+   Vendidos + En inventario = Total.
+   - Vendidos incluye los libros perdidos.
+   - En inventario incluye los libros con novedad.
+2) Marcas en la celda (no en Total), con la marca pequeña de ahora:
+   - Perdido: junto al número de Vendidos. Al pasar el cursor: "1 de estos vendidos está perdido".
+   - Con novedad: junto al número de En inventario. Al pasar el cursor: "1 de estos tiene novedad".
+   Agrega un estado con el tooltip abierto.
+3) Dinero: "Precio colportor" y "Precio público" en la fila de total, como están, con un solo ojito.
+   Al entrar, SIEMPRE ocultos ($ •••••); el ojito los muestra. No lo expliques en pantalla.
+4) Aviso arriba de la tabla, solo si hay libros con novedad en lo elegido: "1 libro con novedad" con
+   "Ver" (abre esos ejemplares). Nunca bloquea.
+5) Datos de ejemplo: al menos un título con un libro perdido y otro con un libro con novedad, cada
+   uno con su marca, y todas las filas cuadradas.
+6) Portadas: el componente Portada con las portadas reales, no cuadros grises.
+7) Tablero-nota con el texto de "Copiar resumen" (al líder no le interesa el total por título):
+     Hola, líder. Este es mi inventario de Culturales al 29 de noviembre de 2026:
+
+     • Me casaría de nuevo contigo: 6 vendidos, 0 en inventario
+     • El lenguaje del amor: 5 vendidos, 1 en inventario
+     …
+     Total: 23 vendidos, 16 en inventario
+
+     Precio colportor: $1.515.100
+     Precio público: $2.833.400
+
+     Ojo: 1 libro con novedad (Familias felices, no perfectas)
+   Las cifras de dinero van aunque estén ocultas en pantalla; la línea "Ojo" solo si hay novedades.
+
+Estados: cifras ocultas, cifras visibles, tooltip abierto, "Todos", con aviso de novedad,
+"Resumen copiado", cargando, vacío y sin conexión.
+
+REGLAS DE COPY (solo en esta pantalla): "Vendidos", "En inventario", "Total", "Precio colportor",
+"Precio público", "Copiar resumen", "con novedad", "perdido". Ningún texto insinúa que el líder
+asuma una pérdida.
 ```

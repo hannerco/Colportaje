@@ -36,7 +36,7 @@ Formato: `RQ-<área>-NN` · fase `[F1]/[F2]/[F3]` · historia · **criterios de 
 - **RQ-INV-05 [F1]** Edito el precio acordado de un ejemplar vendido y veo Precio distinto y Diferencia.
   - *Dado* público 50.000 y acordado 45.000, *entonces* diferencia −5.000 (descuento); *dado* 55.000, *entonces* +5.000 (aumento).
 - **RQ-INV-06 [F1]** Marco "Con novedad" (nota obligatoria) y resuelvo: **Apareció**, **Perdido (lo asumo yo)** o **Eliminar**.
-  - *Entonces* un ejemplar `flagged` no cuenta como físico; "Perdido" lo deja `lost` y en *Hacer inventario* suma a Compra y Venta a precio colportor; "Eliminar" lo borra sin contar en nada.
+  - *Entonces* un ejemplar `flagged` no cuenta como físico; "Perdido" lo deja `lost` y en *Hacer inventario* cuenta como vendido en Vendidos, Precio colportor y Precio público; "Eliminar" lo borra sin contar en nada.
   - *Entonces* ningún texto de la app menciona que el líder pueda asumir una pérdida.
   - *Cuando* deshago "Apareció" o "Perdido" (desde el aviso o el historial), *entonces* el ejemplar vuelve a Con novedad con la misma nota (ronda 26).
 - **RQ-INV-10 [F1]** Elimino un ejemplar En físico o Con novedad (nota opcional), nunca uno vendido, y puedo deshacerlo desde el aviso (BR-COPY-17).
@@ -46,7 +46,7 @@ Formato: `RQ-<área>-NN` · fase `[F1]/[F2]/[F3]` · historia · **criterios de 
   - *Entonces* con motivo *me equivoqué*, no cuenta como devolución en estadísticas.
 - **RQ-INV-08 [F1]** Agrego ejemplares con una **fecha de recibido pasada** (chip "Hoy ▾") y puedo **editar "Recibido el"** después (no futura, no posterior a la venta); el cambio queda en el historial.
 - **RQ-INV-09 [F1]** **Devuelvo al líder** ejemplares `in_stock` en lote (libros por unidad, minibooks por cantidad tomando los más antiguos), sin importar su fecha de recibido, con nota obligatoria; puedo deshacerlo por ejemplar con nota.
-  - *Entonces* no cuentan en ninguna cifra de *Hacer inventario* (salen de Recibidos, Compra y Venta).
+  - *Entonces* no cuentan en ninguna cifra de *Hacer inventario* (salen del Total, Precio colportor y Precio público).
 
 ## Clientes
 - **RQ-CUS-01 [F1]** Creo clientes con o sin libros (prospectos).
@@ -156,17 +156,17 @@ Formato: `RQ-<área>-NN` · fase `[F1]/[F2]/[F3]` · historia · **criterios de 
   - *Dado* total 0, *entonces* muestra "Nada por entregar" y el botón "Entregar" no aparece.
 
 ## Totalizadores, metas y cuadre
-- **RQ-TOT-01 [F1]** "Hacer inventario" con un selector **Culturales | Religiosos | Todos** (abre en Culturales) y una tabla por título **Vendidos · En físico · Recibidos** con fila de total (ronda 39).
+- **RQ-TOT-01 [F1]** "Hacer inventario" con un selector **Culturales | Religiosos | Todos** (abre en Culturales) y una tabla por título **Vendidos · En inventario · Total** con fila de total (rondas 39 y 42).
   - *Dado* 10 recibidos, 2 devueltos al líder, 6 vendidos y 2 en físico, *entonces* la fila dice 6 · 2 · **8**.
-  - *Dado* 10 recibidos, 6 vendidos, 3 en físico y 1 con novedad, *entonces* la fila dice 6 · 3 · 10 con el aviso «1 con novedad».
-  - *Entonces* solo salen los títulos con Recibidos > 0, del más vendido al menos vendido.
-- **RQ-TOT-02 [F1]** Tarjetas **Compra** y **Venta**, ocultas al entrar, con un ojito para las dos; sin minibooks.
+  - *Dado* 10 recibidos, 6 vendidos, 3 en físico y 1 con novedad, *entonces* la fila dice 6 · **4** · 10, con marca en En inventario («1 de estos tiene novedad»).
+  - *Entonces* solo salen los títulos con Total > 0, del más vendido al menos vendido.
+- **RQ-TOT-02 [F1]** **Precio colportor** y **Precio público**, ocultos al entrar, con un ojito para los dos; sin minibooks.
 - **RQ-TOT-03 [F1]** Barra de meta (sin cifras) = Σ precio colportor de culturales vendidos ÷ meta. **Ubicación sin decidir (DT-02); no va en Hacer inventario por ahora.**
   - *Dado* 1.000.000 de compra cultural y meta 4.000.000, *entonces* barra al 25 %.
 - **RQ-TOT-04 [F1]** Cada tarjeta es una pieza registrada (agregar/quitar con una línea).
-- **RQ-TOT-05 [F1]** El perdido se cobra como vendido a precio colportor (BR-GOAL-07).
-  - *Dado* 6 vendidos con precio público 60.000 y colportor 40.000 y 1 perdido, *entonces* Compra = 280.000 y Venta = 400.000, y la fila dice 6 vendidos con el aviso «1 perdido».
-- **RQ-TOT-06 [F1]** **Copiar resumen** deja en el portapapeles el texto de BR-GOAL-05 del alcance elegido, con Compra y Venta aunque estén ocultas. (PDF y CSV: mejora futura.)
+- **RQ-TOT-05 [F1]** El perdido cuenta como vendido, una venta con descuento a precio colportor (BR-GOAL-07).
+  - *Dado* 6 vendidos y 1 perdido, todos con precio público 100.000 y colportor 80.000, *entonces* la fila dice **7** vendidos con marca («1 de estos vendidos está perdido»), Precio colportor = 560.000 y Precio público = 700.000.
+- **RQ-TOT-06 [F1]** **Copiar resumen** deja en el portapapeles el texto de BR-GOAL-05 del alcance elegido: por título, vendidos y en inventario; con Precio colportor y Precio público aunque estén ocultos. (PDF y CSV: mejora futura.)
 
 ## Fotos, conexión y calidad
 - **RQ-PHO-01 [F1]** Compresión obligatoria (WebP ≤1280 px ~150 KB) + miniatura; bucket privado con URLs firmadas.

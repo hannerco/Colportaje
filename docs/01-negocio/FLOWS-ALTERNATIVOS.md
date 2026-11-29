@@ -160,7 +160,7 @@ Una sola acción —**"Devolver a inventario"** en la ficha del cliente (o en el
 ### AF-52 "Con novedad": opciones de resolución
 - *Situación:* el líder dice que te entregó 4 y tienes 3 (falta uno), o hay uno de más.
 - *Falta uno:* se marca "Con novedad" el ejemplar que falta (nota obligatoria; el **número** ayuda a saber cuál). Sale del físico.
-- *Resolución (nota opcional):* **Apareció** → vuelve a inventario. **Perdido (lo asumo yo)** → `lost`; en *Hacer inventario* suma a Compra y a Venta a precio colportor (BR-GOAL-07). **Eliminar** → se borra y no cuenta en nada.
+- *Resolución (nota opcional):* **Apareció** → vuelve a inventario. **Perdido (lo asumo yo)** → `lost`; en *Hacer inventario* cuenta como vendido, con marca, en Vendidos, Precio colportor y Precio público (BR-GOAL-07). **Eliminar** → se borra y no cuenta en nada.
 - *Me equivoqué al resolver (ronda 26):* aviso con **Deshacer** unos segundos; Apareció y Perdido también se deshacen después desde el historial del ejemplar (vuelve a Con novedad con la misma nota). Eliminar solo se deshace desde el aviso.
 - *Regla de contenido:* ningún texto menciona que el líder pueda asumir pérdidas (BR-COPY-11).
 
@@ -168,7 +168,7 @@ Una sola acción —**"Devolver a inventario"** en la ficha del cliente (o en el
 - *App:* se agrega un ejemplar normalmente (con la fecha real de recibido si aplica). Puede dejarse una nota en el historial.
 
 ### AF-54 Devolver libros al líder (fin de campaña o libros viejos)
-- *App:* en Inventario → **Devolver al líder** (lote): se marcan ejemplares `in_stock` (cualquier fecha de recibido), los minibooks por cantidad, y una nota obligatoria. Pasan a `returned_to_leader`; salen del físico; no cuentan en ninguna cifra de *Hacer inventario* (salen de Recibidos, Compra y Venta). **Deshacer** con nota si fue un error.
+- *App:* en Inventario → **Devolver al líder** (lote): se marcan ejemplares `in_stock` (cualquier fecha de recibido), los minibooks por cantidad, y una nota obligatoria. Pasan a `returned_to_leader`; salen del físico; no cuentan en ninguna cifra de *Hacer inventario* (salen del Total, Precio colportor y Precio público). **Deshacer** con nota si fue un error.
 
 ### AF-55 Título desactivado con stock
 - *App:* los ejemplares existentes se siguen pudiendo vender y devolver; no se pueden agregar nuevos de ese título.

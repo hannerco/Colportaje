@@ -65,7 +65,7 @@ Ejemplo: hoy es 11 de noviembre y vendiste uno el 9.
 **PD-08 · ¿Qué mensaje mandas hoy al líder con el inventario?** ✅ **Resuelta (ronda 39, 2026-11-27):** se armó con el dueño; formato en BR-GOAL-05.
 El botón «Copiar resumen» debe dejar un texto limpio para pegar en WhatsApp. Para que salga igual a lo que ya haces, **pégame un ejemplo real del mensaje** (sin nombres de clientes).
 
-**PD-09 · ¿Qué columnas quieres ver en la tabla por título?** ✅ **Resuelta (ronda 39, 2026-11-27):** Vendidos · En físico · Recibidos (BR-COPY-14), con la captura de su Notion en `referencias/ref-5-notion-hacer-inventario.png`.
+**PD-09 · ¿Qué columnas quieres ver en la tabla por título?** ✅ **Resuelta (ronda 39, 2026-11-27):** Vendidos · En inventario · Total (BR-COPY-14, ajustado en la ronda 42), con la captura de su Notion en `referencias/ref-5-notion-hacer-inventario.png`.
 Ejemplo: título, cuántos recibiste, cuántos vendiste, cuántos tienes en físico. Cuéntame qué columnas usas hoy en tu Notion y cuáles te sobran.
 
 ---
