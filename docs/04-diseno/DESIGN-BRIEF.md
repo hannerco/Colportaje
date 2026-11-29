@@ -128,7 +128,7 @@ Basada en lo que usan las apps de referencia (iOS: 17 / 15 / 13 pt; Material: cu
 | 11 | **Abibono** | Vincular, efectivo/transferencia, esperado vs entregado, recibo, Reabrir discreto | F-17 |
 | 12 | **Minibooks** | Ventas del día, stock, agregar con "+ / pastilla" | F-21 |
 | 13 | **Calendario** | Mes/día; tres tipos con ícono de color; crear visita/capacitación | F-18, F-19 |
-| 14 | **Hacer inventario** | Selector Culturales / Religiosos / Todos; aviso de novedad; tarjetas Compra y Venta con ojito; tabla Vendidos · En físico · Recibidos con fila de total; Copiar resumen (ronda 39, ADR-0053) | F-22 |
+| 14 | **Hacer inventario** | Selector Culturales / Religiosos / Todos; aviso de novedad; Precio colportor y Precio público con ojito; tabla Vendidos · En inventario · Total con fila de total y marcas de perdido y novedad; Copiar resumen (rondas 39 y 42, ADR-0053) | F-22 |
 | 15 | **Admin** | Catálogo, Ajustes, Usuarios (Invitar con enlace copiable), almacenamiento | F-03, F-04, F-25 |
 | 16 | **Login / Ajustes** | Invitación; modo admin, formato de hora | F-01, F-28 |
 

@@ -670,6 +670,21 @@ Sesión de preguntas (grill-me) antes de diseñar el módulo. El dueño comparti
 | 2 | Qué fecha se ve en la lista de clientes | **"Simplemente quiero que en clientes no me salga la fecha del último abono sino el «Cliente desde»"**. [D] En escritorio, la columna «Último abono» se cambia por **«Cliente desde»** (`customer_since`, BR-CUS-04: la primera venta; en un prospecto, el día en que se creó), en el mismo lugar. El celular no cambia (la fila de cliente no muestra fecha). `last_payment_at` se conserva en la cuenta del cliente; solo sale de la lista. BR-CUS-05, HU-CLI-04 y HU-UI-14 actualizados |
 | 3 | El nombre | Al dueño no le convencía «Cliente desde». Opciones: «Primera venta», «Primera compra», «Desde» o «Cliente desde». Eligió **«Cliente desde»**, y que la ficha diga lo mismo (ya lo decía). [D] Un solo nombre en la lista y en la ficha |
 
+## Ronda 42 — Hacer inventario: ajustes al ver la propuesta de escritorio (2026-11-29)
+
+El dueño revisó la primera propuesta del lienzo (columnas «Vendidos · En inventario · Total» y «Precio colportor / Precio público» en la fila de total). ADR-0053 ajustado.
+
+| # | Tema | Resultado |
+|---|---|---|
+| 1 | El perdido es una venta con descuento | **"cuando un libro se declara perdido, se suma como si fuera una venta, pero con el descuento de la ganancia. es decir, si el precio colportor es de 80 y el precio público es de 100, entonces se toma como una venta con 20 de descuento"**. [D] BR-GOAL-07 |
+| 2 | «En inventario» | **"Vale, dejemos en inventario"**. [D] La columna se llama «En inventario» solo en Hacer inventario; en el resto de la app sigue «En físico» (ronda 20). BR-COPY-14 |
+| 3 | «Total» | **"prefiero que diga total en vez de recibidos"**. [D] |
+| 4 | Precio colportor y Precio público | **"Precio colportor y precio público es lo que quiero que se muestre. La venta es algo diferente"**; **"el precio público es el precio real del libro, no cuenta ni aumentos ni descuentos. Precio público en ese ejemplo serían los 100k. La venta sí serían los 80k"**. [D] Las dos cifras suman vendidos y perdidos (6 vendidos y 1 perdido a 100/80 → $560.000 y $700.000). «Compra» y «Venta» dejan de existir. BR-GOAL-07 |
+| 5 | El perdido en Vendidos (RV-08) | **"Lo que quiero es que sí sume, pero el cuadrito esté en los libros vendidos, que sea como un tooltip que si le hago hover, me diga que 1 de esos vendidos está perdido"**. [D] RV-08 resuelta; la fila cuadra |
+| 6 | El libro con novedad | **"Se contaría en físico, por lo que contaría en total. El cuadrito iría en físico."** [D] En inventario = en físico + con novedad, con marca en esa columna |
+| 7 | Aviso arriba y datos de ejemplo | Aviso «N libros con novedad» con **Ver**: **"sí"**. Datos con un perdido y una novedad: **"ok"**. Portadas reales: **"Correcto"**. [D] |
+| 8 | Mensaje para el líder | **"Al líder no le interesa el total, solo los vendidos y en inventario. a él sí le podemos poner 'En inventario'"**; las dos cifras de dinero sí van. [D] BR-GOAL-05 |
+
 ---
 
 ## Decisiones derivadas (consecuencias lógicas de las respuestas, no preguntadas aparte)

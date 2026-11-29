@@ -21,7 +21,7 @@ Los ejemplares son unidades físicas. Hay que distinguirlos, congelar precios, m
 - *`received_at` inmutable*: un día sin internet impide registrar a tiempo.
 
 ## Consecuencias
-Las pérdidas se cobran como vendidas a precio colportor en Hacer inventario (ADR-0053; antes «A responder al líder», ADR-0028). Las vistas de Ejemplares son filtros sobre esta tabla.
+Las pérdidas cuentan como vendidas en Hacer inventario, una venta con descuento a precio colportor (ADR-0053; antes «A responder al líder», ADR-0028). Las vistas de Ejemplares son filtros sobre esta tabla.
 
 ## Referencias
 BR-COPY-01..16 · DOMAIN-MODEL · FLOWS-ALTERNATIVOS AF-50..AF-57 · DECISION-LOG Q15, Q20, Q21, Q24, Q25, Q28, Q33, Q34, Q35, Q37

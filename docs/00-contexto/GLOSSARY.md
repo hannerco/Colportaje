@@ -74,7 +74,7 @@
 ## Estados
 | UI | Código | Entidad |
 |---|---|---|
-| En físico | `in_stock` | `copy` (antes "En inventario"; renombrado en la ronda 20 para no confundirse con el módulo Inventario) |
+| En físico | `in_stock` | `copy` (antes "En inventario"; renombrado en la ronda 20 para no confundirse con el módulo Inventario. En la tabla de *Hacer inventario* la columna vuelve a llamarse «En inventario» e incluye los con novedad, ronda 42) |
 | Vendido | `sold` | `copy` |
 | **Con novedad** (antes "Sin resolver") | `flagged` | `copy` |
 | Perdido (lo asumo yo) | `lost` | `copy` |
@@ -138,9 +138,11 @@
 | Total programado | `scheduled_total` | Σ valor acordado de abonos por cobrar |
 | Sobrante de programados | `excess` | `scheduled_total − remaining`; dispara la **alerta de abonos que no cuadran** |
 | Sin programar | `unscheduled` | Saldo aún sin abonos programados (informativo) |
-| Compra (Hacer inventario) | `stocktake_purchase` | Σ precio colportor de ejemplares vendidos y perdidos (ronda 39; reemplaza «Perdidos asumidos» y «A responder al líder») |
-| Venta (Hacer inventario) | `stocktake_sale` | Σ precio público de vendidos + Σ precio colportor de perdidos |
-| Recibidos (Hacer inventario) | `stocktake_received` | Ejemplares no eliminados ni devueltos al líder |
+| Vendidos (Hacer inventario) | `stocktake_sold` | Ejemplares vendidos + perdidos; el perdido lleva marca (ronda 42) |
+| En inventario (Hacer inventario) | `stocktake_on_hand` | Ejemplares en físico + con novedad. Solo en esta pantalla se llama así; en el resto de la app, «En físico» |
+| Total (Hacer inventario) | `stocktake_total` | Vendidos + En inventario: lo recibido que no se eliminó ni se devolvió al líder |
+| Precio colportor (Hacer inventario) | `stocktake_colportor_total` | Σ precio colportor de vendidos y perdidos (reemplaza «Perdidos asumidos» y «A responder al líder») |
+| Precio público (Hacer inventario) | `stocktake_public_total` | Σ precio público de vendidos y perdidos, sin aumentos ni descuentos |
 | Por cobrar (total) | `to_collect_total` (antes `street_money` / «Dinero en la calle») | Σ saldos restantes = programado + sin programar (abonos `canceled` no cuentan) |
 | Total de venta | `sales_total` | Σ precio acordado de los libros vendidos (= Venta al público + Diferencia) |
 | **Por entregar** (sin subtítulo; ⓘ: "dinero que ya cobraste y aún no has entregado al líder") | `to_deliver_total` | Σ abonos `collected` no entregados; desglose Efectivo `cash_to_deliver` / Transferencia `transfer_to_deliver` |
