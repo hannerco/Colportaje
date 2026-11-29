@@ -128,7 +128,7 @@ export const ClienteCabecera: Story = {
         'Teléfono',
         'Libro(s)',
         'Saldo pendiente',
-        'Último abono',
+        'Cliente desde',
         'Estado',
       ]);
       expect(alignedEnd(headers[3]!)).toBe(true);

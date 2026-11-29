@@ -219,11 +219,21 @@ describe('buildCustomerListView (HU-CLI-04)', () => {
     expect(view(w, { tab: 'archived', statusFilter: ['settled'] }).rows).toHaveLength(1);
   });
 
-  it('CA-7: último abono = el cobrado más reciente', () => {
+  it('Ronda 41: «Cliente desde» = la primera venta; en un prospecto, el día en que se creó', () => {
     const w = world([
-      { books: [180_000], payments: [collected(40_000, '2026-10-01'), collected(30_000, '2026-10-22')] },
+      {
+        name: 'Ana',
+        createdAt: '2026-09-24T15:00:00Z',
+        books: [180_000, 90_000],
+        payments: [collected(40_000, '2026-10-22')],
+      },
+      { name: 'Beto', createdAt: '2026-09-24T15:00:00Z' },
     ]);
-    expect(view(w).rows[0]!.lastPaymentAt).toBe('2026-10-22');
+    const rows = view(w, { sort: { key: 'name', dir: 'asc' }, includeProspects: true }).rows;
+    expect(rows.map((r) => [r.name, r.customerSince])).toEqual([
+      ['Ana', '2026-10-01'],
+      ['Beto', '2026-09-24'],
+    ]);
   });
 
   it('R4: Más recientes, Última modificación y Nombre (español, sin tildes); desempate por nombre', () => {

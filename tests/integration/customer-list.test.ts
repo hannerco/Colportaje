@@ -113,7 +113,8 @@ describe('lista de clientes contra Supabase local (HU-CLI-04)', () => {
       ['Saldado', 'settled', 0, 'Esperanza para hoy'],
       ['Vencido', 'overdue', 100_000, 'Esperanza para hoy'],
     ]);
-    expect(v.rows.find((r) => r.name === 'Saldado')!.lastPaymentAt).toBe(today);
+    // Ronda 41: «Cliente desde» = la primera venta (hoy); en el prospecto, el día en que se creó (hoy).
+    expect(v.rows.map((r) => r.customerSince)).toEqual([today, today, today, today]);
 
     // HU-CLI-05: la carga trae teléfono y dirección para buscar (sin el interruptor de prospectos).
     const search = (text: string) =>

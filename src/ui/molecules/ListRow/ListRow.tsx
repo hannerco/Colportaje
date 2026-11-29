@@ -26,7 +26,7 @@ type RowCommon = {
   avatar?: ListRowAvatar;
   /** Saldo pendiente, monto del abono o precio (`monto`), en COP enteros. Sin valor se ve «—». */
   amount?: COP;
-  /** Último abono, fecha acordada o recibido el (`fecha`). Sin valor se ve «—». */
+  /** Cliente desde, fecha acordada o recibido el (`fecha`). Sin valor se ve «—». */
   date?: LocalDate;
   /** Estado (`estado`), tal cual a la Pastilla. Un prospecto no tiene estado (BR-CUS-13). */
   status?: PillStatus;
