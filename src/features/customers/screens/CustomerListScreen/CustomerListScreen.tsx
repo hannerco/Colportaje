@@ -281,7 +281,7 @@ function CustomerRow({
       phone={row.phone ?? undefined}
       // Saldo pendiente; un prospecto no tiene saldo («—»). El saldo a favor se ve en la ficha.
       amount={row.isProspect ? undefined : Math.max(row.balance, 0)}
-      date={row.lastPaymentAt ?? undefined}
+      date={row.customerSince}
       status={row.standing ?? undefined}
       selected={selected}
       href={href}

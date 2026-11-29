@@ -23,7 +23,7 @@ La fila de las listas principales: en escritorio, una fila de tabla con columnas
 | `copyNumber` | `detalle` | `number` | Solo `copy` («#6») |
 | `phone` | `telefono` | `string` | Solo `customer` |
 | `amount` | `monto` | `COP` | Saldo pendiente, monto del abono o precio |
-| `date` | `fecha` | fecha de `domain/time` | Último abono, fecha acordada o recibido el |
+| `date` | `fecha` | fecha de `domain/time` | Cliente desde, fecha acordada o recibido el |
 | `customerName` | — | `string` | Solo `copy` (cliente del ejemplar vendido) |
 | `status` | `estado` | `PillStatus` | Se pasa tal cual a la Pastilla |
 | `href` / `onOpen` | — | | Abre el detalle |
@@ -31,7 +31,7 @@ La fila de las listas principales: en escritorio, una fila de tabla con columnas
 ## Columnas en escritorio (del diseño)
 | `kind` | Columnas (proporción) |
 |---|---|
-| `customer` | Cliente 1,7 · Teléfono 0,8 · Libro(s) 1,5 · Saldo pendiente 0,7 (derecha) · Último abono 0,8 · Estado 0,8 |
+| `customer` | Cliente 1,7 · Teléfono 0,8 · Libro(s) 1,5 · Saldo pendiente 0,7 (derecha) · Cliente desde 0,8 · Estado 0,8 |
 | `payment` | Cliente 2 · Cuota 0,6 · Fecha acordada 1 · Monto 0,8 (derecha) · Estado 0,9 |
 | `copy` | Ejemplar 1,8 · Recibido el 0,9 · Precio 0,8 (derecha) · Cliente 1,4 · Estado 0,9 |
 
@@ -67,7 +67,7 @@ Los títulos de columna salen de `copy/es.ts`.
 - **CA-5.** **Dado** `selected`, **entonces** la fila tiene fondo `row-selected` y `aria-current="true"`.
 
 ## Cambios por iteración
-*(vacío)*
+- **2026-11-28 (ronda 41):** en `customer`, la columna «Último abono» pasa a ser «Cliente desde» (misma proporción). En el celular no cambia nada: la fila de cliente no muestra fecha.
 
 ## Terminado cuando
 Se cumple `00-REGLAS-COMUNES-FRONT.md` §13.

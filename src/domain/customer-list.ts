@@ -73,7 +73,8 @@ export type CustomerListRow = {
   /** Saldo pendiente; negativo = saldo a favor. */
   readonly balance: COP;
   readonly credit: COP;
-  readonly lastPaymentAt: LocalDate | null;
+  /** «Cliente desde» (BR-CUS-04): la primera venta; en un prospecto, el día en que se creó. */
+  readonly customerSince: LocalDate;
   /** `null` en prospectos (BR-CUS-13). */
   readonly standing: PaymentStanding | null;
   readonly archived: boolean;
@@ -225,7 +226,7 @@ export const buildCustomerListView = (
         isProspect: account.isProspect,
         balance: account.balance,
         credit: account.credit,
-        lastPaymentAt: account.lastPaymentAt,
+        customerSince: account.customerSince,
         standing: account.standing,
         archived: customer.archived,
       },

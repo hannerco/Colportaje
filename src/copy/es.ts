@@ -301,7 +301,7 @@ export const copy = {
     /** Fila de lista (HU-UI-14): títulos de columna en escritorio y textos fijos de la fila móvil. */
     listRow: {
       columns: {
-        customer: ['Cliente', 'Teléfono', 'Libro(s)', 'Saldo pendiente', 'Último abono', 'Estado'],
+        customer: ['Cliente', 'Teléfono', 'Libro(s)', 'Saldo pendiente', 'Cliente desde', 'Estado'],
         payment: ['Cliente', 'Cuota', 'Fecha acordada', 'Monto', 'Estado'],
         copy: ['Ejemplar', 'Recibido el', 'Precio', 'Cliente', 'Estado', 'Diferencia'],
       },

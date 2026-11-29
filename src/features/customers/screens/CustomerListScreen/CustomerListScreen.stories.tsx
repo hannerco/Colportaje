@@ -37,7 +37,7 @@ const ROWS = NAMES.map(([name, emoji], i) => {
     phone: `31${i} 555 12${i}${i}`,
     books: { title: BOOKS[i % BOOKS.length]!, extraCount: i % 4 === 0 ? 2 : 0 },
     balance: standing === 'settled' ? 0 : 60000 + i * 20000,
-    lastPaymentAt: localDate(`2026-11-${String(10 - i).padStart(2, '0')}`),
+    customerSince: localDate(`2026-10-${String(28 - (i % 28)).padStart(2, '0')}`),
     standing,
   });
 });
@@ -255,7 +255,9 @@ export const FiltrosActivos: Story = {
       expect(chips()).toEqual(['Vencido', 'Saldado', 'Saldo pendiente']);
       const amounts = [...frame.querySelectorAll('[role="row"]')]
         .slice(1)
-        .map((row) => Number(row.textContent!.match(/\$([\d.]+)/)?.[1]?.replace(/\./g, '') ?? 0));
+        // Solo la celda del saldo (la 4.ª): el texto de la fila entera pega el monto a la fecha siguiente.
+        .map((row) => row.querySelectorAll('[role="cell"]')[3]?.textContent ?? '')
+        .map((cell) => Number(cell.match(/\$([\d.]+)/)?.[1]?.replace(/\./g, '') ?? 0));
       expect(amounts).toEqual([...amounts].sort((a, b) => b - a));
       await userEvent.click(button(frame, 'Limpiar')!);
       await waitFor(() => expect(chips()).toEqual([]));
