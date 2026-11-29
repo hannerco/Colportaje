@@ -1,6 +1,7 @@
 // Vista de la lista de clientes ↔ URL (HU-PAN-CLI-01 R3): pestaña, filtros, orden y búsqueda viven en la URL
 // (`?tab=debtors&status=overdue&sort=balance-desc&q=mar`) para volver a la misma vista con «atrás».
 // Lo que coincide con la vista por defecto no se escribe; un valor desconocido se ignora.
+import { searchFromQuery } from '../shared/search-query';
 import type { PaymentStanding } from '@/domain/customer';
 import {
   DEFAULT_CUSTOMER_LIST_PARAMS,
@@ -31,7 +32,7 @@ export const customerListParamsFromUrl = (query: URLSearchParams): CustomerListP
   const cut = sortText.lastIndexOf('-');
   const key = cut > 0 ? sortFromSlug(sortText.slice(0, cut)) : undefined;
   const dir = sortText.slice(cut + 1);
-  const search = (query.get('q') ?? '').trim();
+  const search = searchFromQuery(query);
   return {
     tab: isOneOf(TABS, tab) ? tab : DEFAULT_CUSTOMER_LIST_PARAMS.tab,
     includeProspects: query.get('prospects') === '1',
@@ -39,7 +40,7 @@ export const customerListParamsFromUrl = (query: URLSearchParams): CustomerListP
     sort: key
       ? { key, dir: dir === 'asc' || dir === 'desc' ? dir : DEFAULT_SORT_DIR[key] }
       : DEFAULT_CUSTOMER_LIST_PARAMS.sort,
-    ...(search ? { search: query.get('q')! } : {}),
+    ...(search ? { search } : {}),
     ...(query.get('archived') === '1' ? { includeArchivedInSearch: true } : {}),
   };
 };

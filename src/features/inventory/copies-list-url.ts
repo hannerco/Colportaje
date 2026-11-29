@@ -1,6 +1,7 @@
 // Vista de la lista de ejemplares ↔ URL (HU-PAN-INV-02): pestaña, orden y búsqueda viven en la URL
 // (`?vista=vendidos&orden=titulo-asc&q=12`) para volver a la misma vista con «atrás». Lo que coincide con la vista
 // por defecto no se escribe; un valor desconocido se ignora.
+import { searchFromQuery } from '../shared/search-query';
 import {
   DEFAULT_COPIES_LIST_PARAMS,
   type CopiesListParams,
@@ -33,7 +34,7 @@ export const copiesListParamsFromUrl = (query: URLSearchParams): CopiesListParam
   const cut = text.lastIndexOf('-');
   const key = cut > 0 ? keyOf(SORTS, text.slice(0, cut)) : undefined;
   const dir = text.slice(cut + 1);
-  const search = (query.get('q') ?? '').trim();
+  const search = searchFromQuery(query);
   return {
     view,
     statusFilter: defaults.statusFilter,
