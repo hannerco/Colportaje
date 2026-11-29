@@ -121,9 +121,9 @@ Cada flujo indica: contexto, pasos, reglas aplicadas (`BR-*`), resultado y borde
 - **Reglas:** BR-MBK-01..09. **Casos:** AF-10, AF-60..AF-64.
 
 ## F-22 Hacer inventario (cuadre con el líder)
-- **Pasos:** Más → Hacer inventario → vista **Inventario** (solo culturales) o **Todos** (culturales + religiosos); minibooks siempre aparte → tabla por título (Recibidos, Vendidos, En físico, Con novedad, Perdidos, Devueltos, Compra, Venta) con subtotales y total → selector **Todos | Culturales | Religiosos** de los totalizadores → líneas **"Perdidos asumidos"** y **"A responder al líder"** → botón **"Copiar resumen"** (texto para pegar en WhatsApp). PDF/CSV: mejora futura.
-- **Reglas:** BR-GOAL-02..07, BR-COPY-14.
-- **Control:** `Recibidos = Vendidos + En físico + Con novedad + Perdidos + Devueltos`.
+- **Pasos (ronda 39):** Hacer inventario (barra lateral, grupo Dinero; en el celular, «Más») → selector **Culturales | Religiosos | Todos** (abre en Culturales) → aviso «N libros con novedad» con **Ver**, si hay → tarjetas **Compra** y **Venta** ocultas, con ojito → tabla por título (portada, título, **Vendidos · En físico · Recibidos**, aviso en la fila si tiene novedad o perdido; tocar la fila abre sus Ejemplares) con la fila de total → **"Copiar resumen"** (texto para WhatsApp). PDF/CSV: mejora futura.
+- **Reglas:** BR-GOAL-02..07, BR-COPY-14, ADR-0053.
+- **Control (dominio):** `Recibidos = Vendidos + En físico + Con novedad + Perdidos` (los devueltos al líder y los eliminados no cuentan).
 
 ## F-23 Buscar clientes
 - **Pasos:** Clientes → campo de búsqueda → resultados al teclear (tolerante a errores y acentos) sobre nombre, teléfono, información, dirección y libros → pestañas **Todos / Deudores / Saldados / Archivados**, selector de orden, interruptor "Incluir prospectos".

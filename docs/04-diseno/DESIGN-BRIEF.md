@@ -128,7 +128,7 @@ Basada en lo que usan las apps de referencia (iOS: 17 / 15 / 13 pt; Material: cu
 | 11 | **Abibono** | Vincular, efectivo/transferencia, esperado vs entregado, recibo, Reabrir discreto | F-17 |
 | 12 | **Minibooks** | Ventas del día, stock, agregar con "+ / pastilla" | F-21 |
 | 13 | **Calendario** | Mes/día; tres tipos con ícono de color; crear visita/capacitación | F-18, F-19 |
-| 14 | **Hacer inventario** | Tabla por título, grupos, vistas Inventario/Todos, totalizadores, Perdidos asumidos / A responder al líder, Copiar resumen | F-22 |
+| 14 | **Hacer inventario** | Selector Culturales / Religiosos / Todos; aviso de novedad; tarjetas Compra y Venta con ojito; tabla Vendidos · En físico · Recibidos con fila de total; Copiar resumen (ronda 39, ADR-0053) | F-22 |
 | 15 | **Admin** | Catálogo, Ajustes, Usuarios (Invitar con enlace copiable), almacenamiento | F-03, F-04, F-25 |
 | 16 | **Login / Ajustes** | Invitación; modo admin, formato de hora | F-01, F-28 |
 
@@ -167,7 +167,7 @@ Cada variante en móvil y escritorio, claro y oscuro. En todas rigen las seccion
 - Sin conexión: franja discreta y botones de guardar deshabilitados (se puede consultar).
 - Vacíos, carga, error y éxito (con **Deshacer** al agregar ejemplares).
 - Propiedades editables en línea (Notion): "Recibido el", precio acordado.
-- **Tooltips:** solo con **ⓘ**, bajo demanda; nunca texto explicativo permanente. Conceptos: Abibono = "Entrega al líder", Por entregar, estados de abono, fecha acordada vs real, diferencia, Esperado vs entregado, Con novedad, Saldo a favor, Prospecto, Título vs Ejemplar, A responder al líder, alerta de abonos.
+- **Tooltips:** solo con **ⓘ**, bajo demanda; nunca texto explicativo permanente. Conceptos: Abibono = "Entrega al líder", Por entregar, estados de abono, fecha acordada vs real, diferencia, Esperado vs entregado, Con novedad, Saldo a favor, Prospecto, Título vs Ejemplar, alerta de abonos.
 
 ## 12. Responsive
 - **Móvil (≥ 360 px):** barra inferior de íconos, listas en vez de tarjetas, formularios de un paso, objetivos ≥ 44 px, acciones en la zona del pulgar.

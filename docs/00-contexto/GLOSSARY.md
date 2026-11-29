@@ -138,8 +138,9 @@
 | Total programado | `scheduled_total` | Σ valor acordado de abonos por cobrar |
 | Sobrante de programados | `excess` | `scheduled_total − remaining`; dispara la **alerta de abonos que no cuadran** |
 | Sin programar | `unscheduled` | Saldo aún sin abonos programados (informativo) |
-| Perdidos asumidos | `lost_assumed_value` | Σ precio colportor de ejemplares `lost` (libros; sin minibooks) |
-| A responder al líder | `owed_to_leader` | Mi compra + perdidos asumidos |
+| Compra (Hacer inventario) | `stocktake_purchase` | Σ precio colportor de ejemplares vendidos y perdidos (ronda 39; reemplaza «Perdidos asumidos» y «A responder al líder») |
+| Venta (Hacer inventario) | `stocktake_sale` | Σ precio público de vendidos + Σ precio colportor de perdidos |
+| Recibidos (Hacer inventario) | `stocktake_received` | Ejemplares no eliminados ni devueltos al líder |
 | Por cobrar (total) | `to_collect_total` (antes `street_money` / «Dinero en la calle») | Σ saldos restantes = programado + sin programar (abonos `canceled` no cuentan) |
 | Total de venta | `sales_total` | Σ precio acordado de los libros vendidos (= Venta al público + Diferencia) |
 | **Por entregar** (sin subtítulo; ⓘ: "dinero que ya cobraste y aún no has entregado al líder") | `to_deliver_total` | Σ abonos `collected` no entregados; desglose Efectivo `cash_to_deliver` / Transferencia `transfer_to_deliver` |

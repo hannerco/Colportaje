@@ -40,6 +40,7 @@ Si aparece una duda nueva, se agrega aquí con ID `OQ-*` y un supuesto por defec
 | RV-05 | **Tamaño de la letra en móvil** | Escala inicial: texto principal 17 px, secundario 15, mínimo 13 (basada en iOS/Material). El dueño siente que en los diseños el móvil se ve grande | Al ver la app en un dispositivo real: ajustar `--font-scale` o los tokens por rol (BR-GEN-13); cambiarlo es una sola variable |
 | RV-06 | ~~Flujo de venta: asistente vs ficha viva~~ | **Resuelto (2026-11-03):** el dueño habló con usuarios del Notion y decidió **ficha viva** ("Nuevo cliente"); ya no hay "Vender" (ADR-0035) | — |
 | RV-07 | **Pestañas del cliente solapadas con el filtro de estado** (Todos / Deudores / Saldados / Archivados vs. filtro Pagando / Vencido / Saldado) | Se conservan por ser lo más sencillo y visual (ronda 19) | Si resultan redundantes o confusas en la siguiente versión |
+| RV-08 | **El libro perdido en la columna Vendidos de Hacer inventario** | Opción B (ronda 39): el perdido **no** suma en Vendidos; cuenta en Recibidos y la fila lleva el aviso «1 perdido». En el dinero sí cuenta como vendido a precio colportor. **El dueño no está muy convencido:** quizá sí deba sumarse en Vendidos, con un aviso en la fila | Al ver el diseño o al usar el módulo con datos reales |
 
 ## 3. Decisiones de diseño
 Ver `04-diseno/DESIGN-BRIEF.md` §13: DT-01 (total de deuda en Clientes), DT-02 (barra de meta), DT-03 ("Con novedad"), DT-04 (íconos), DT-05 (~~antigüedad~~, cancelada en la ronda 21), DT-06 (barra de vista), DT-07 (tonos de los microíconos de tipo de evento), **DT-09 (redefinir "Hoy": ver abajo)**, **DT-10 (identificador visual del Título; cerrada en la ronda 28)**. **DT-11 cerrada** (ronda 26): Entregado en azul marino con candado (ronda 27), según la exploración elegida de Dinero. Las diferencias entre el diseño exportado y los docs, y lo que falta por diseñar, están en `04-diseno/pendientes/`. **DT-08 cerrada** (ronda 19): ítem del sidebar bajo Hoy + botón en Clientes.
@@ -56,7 +57,7 @@ Ver `04-diseno/DESIGN-BRIEF.md` §13: DT-01 (total de deuda en Clientes), DT-02 
 - **Fusión de clientes duplicados.**
 - Edición masiva de "Recibido el".
 - Recordatorios/seguimiento de personas interesadas en minibooks.
-- Posible eliminación de totalizadores (cada uno es una pieza registrada).
+- ~~Posible eliminación de totalizadores~~ **Hecho en la ronda 39:** en Hacer inventario solo quedan Compra y Venta.
 - Migración de fotos a Cloudflare R2 al 70 % de uso.
 - ~~Vista de clientes vencidos~~ (ya cubierta por el filtro de Estado «Vencido», BR-CUS-13).
 - **Comprobante de abono compartible (idea próxima, ronda 25):** al cobrar un abono se genera una **imagen** con el nombre del colportor, los abonos cobrados, lo que falta y la fecha del próximo pago, con botón «Compartir por WhatsApp» hacia el número del cliente. Por verificar al implementar: generar la imagen, el menú de compartir del celular y un enlace `wa.me` son gratuitos; enviar la imagen automática al chat del cliente requiere la API de WhatsApp Business (de pago). Mínimo deseado: crear la imagen para mandarla. Módulo aún sin crear.
@@ -82,7 +83,7 @@ Ver `04-diseno/DESIGN-BRIEF.md` §13: DT-01 (total de deuda en Clientes), DT-02 
 | OQ-09 | Compartir "Hacer inventario" | Solo "Copiar resumen"; PDF/CSV futuro (BR-GOAL-05) |
 | OQ-10 | Borrado de cliente | Se reemplaza por **Archivar** (BR-CUS-09) |
 | OQ-11 | Abono entre varios Abibonos | No; completo en uno (BR-DEP-08) |
-| OQ-12 | Libros perdidos | El colportor asume; "A responder al líder" (BR-COPY-11, BR-GOAL-07) |
+| OQ-12 | Libros perdidos | El colportor asume; en Hacer inventario se cobra como vendido a precio colportor (BR-COPY-11, BR-GOAL-07, ronda 39) |
 | OQ-13 | Nombres definitivos | Cerrados en `00-contexto/GLOSSARY.md`; revisión RV-01/RV-03 |
 | OQ-14 | Ordenamientos de ejemplares | Recibido, vendido, título, precio acordado, diferencia |
 | OQ-15 | Visibilidad de cifras | BR-GOAL-06 |

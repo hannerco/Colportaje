@@ -632,6 +632,28 @@ El dueño probó la app y reportó 14 mejoras (issues #24 a #44). Decisiones:
 | 14 | No guarda el cliente en la app instalada (Redmi Note 14 Pro) | **"En la pwa pone toda la información del cliente, pero cuando le va a dar en guardar, no le aparece nada … Ni siquiera le da un mensaje de error … sí funciona en el chrome"**. Causa probable (no se pudo reproducir en el aparato): la app pide toda la pantalla (`viewportFit: cover`) y la instalada en Android 15 no tiene barra del navegador; el botón «Guardar cliente», pegado abajo, quedaba bajo la barra de gestos del sistema, que se come el toque. [D] (1) Toda pieza pegada abajo deja `--safe-bottom`: «Guardar cliente», la barra de Nuevo Abibono, los diálogos y hojas (tokens `--dialog-sheet-padding`, `--sheet-padding`), la Ventana de detalle y las páginas de celular de Por resolver y Catálogo. (2) Toda acción tiene tiempo límite (`network.actionTimeoutSeconds` = 45, BR-GEN-15): si la red no responde, el botón deja de cargar y se avisa «La conexión está tardando demasiado…» (código `TIMEOUT`, reintentable). Por confirmar en el aparato del dueño |
 | 15 | El salto al elegir «Página» | **"cuando le doy en full page, es como si quisiera hacer un full page a la derecha, dejando ver el dinero a la izquierda … y ahí sí ponerse realmente full page"**. Causa: la Ventana se volvía página dentro de la lista antes de que la app navegara a la página del registro. [D] En la Ventana común: al elegir «Página» desde una lista se queda como está hasta que llega la página (con la barra de progreso de arriba). Vale para Clientes, Ejemplares, Dinero y Abibonos |
 
+## Ronda 39 — Hacer inventario: reglas para diseñarlo (2026-11-27)
+
+Sesión de preguntas (grill-me) antes de diseñar el módulo. El dueño compartió la captura de su tabla de Notion (`04-diseno/referencias/ref-5-notion-hacer-inventario.png`: Vendidos · En inventario · Total, con la suma al pie). ADR-0053.
+
+| # | Tema | Resultado |
+|---|---|---|
+| 1 | Lugar del módulo | **"Hacer inventario no se encuentra en Dinero, tiene su propio módulo llamado hacer inventario."** El asistente aclaró que ya es un módulo propio y que solo aparece bajo el título de grupo «Dinero» de la barra lateral. **"Déjalo en dinero, me parece bien."** [D] |
+| 2 | Columnas por título | **"no me interesa saber los perdidos, devueltos, con novedad… los de con novedad sí sería bueno que existiera un aviso, pero pues no debe hacer parte de las columnas. Lo que me interesa en la tabla por título es Recibidos, vendidos y en físico"**; orden: **"sería mejor: Vendidos / En físico / Recibidos"**. [D] BR-COPY-14 |
+| 3 | Qué es un totalizador | **"por totalizador entiendo una card como la de 'por entregar' … además de eso, obviamente necesito saber la suma de cada título … y la suma de cada una de esas columnas"**. [D] Dos tarjetas (Compra y Venta) y una **fila de total** al pie de la tabla |
+| 4 | Compra y Venta | **"Compra es la suma de los libros a precio colportor. Venta es la suma de libros a precio público"**; cuentan **solo lo vendido** (y lo perdido, punto 8). Se quitan los otros 7 totalizadores y «Perdidos asumidos» / «A responder al líder». [D] BR-GOAL-02/03/07 |
+| 5 | Un solo selector | Los documentos tenían dos controles (vistas «Inventario / TODOS» de la tabla y «Todos / Culturales / Religiosos» de los totalizadores). **"sí, está bien un solo selector"**; **"Podría ser (Culturales/Religiosos/Todos) teniendo Culturales por defecto"**. Cambia tabla, tarjetas y mensaje. [D] BR-GOAL-04 |
+| 6 | «Todos» | **"Sería una sola lista mezclada con su único total."** [D] |
+| 7 | Cifras ocultas | **"debe estar con el ojito, como se hace siempre"**; **"las cifras de dinero ocultas"**. [D] Abren ocultas cada vez; un ojito para las dos |
+| 8 | El libro perdido | **"cuando perdemos un libro … igual nos cobran el precio colportor, solo que pues no tenemos ganancia del libro. Es como si lo hubiéramos vendido a precio colportor"**; **"no quiero que aparezca vendido, sino perdido, pero que en las cuentas sea como vendido a precio colportor"**. [D] Compra suma su precio colportor; Venta también (sin ganancia). En Ejemplares sigue diciendo Perdido. BR-GOAL-07 |
+| 9 | El perdido en la columna Vendidos | Opción A: cuenta en Vendidos y la fila cuadra. Opción B: no cuenta y la fila lleva el aviso «1 perdido». **"por ahora dejemos la opción b, pero escribe que no estoy muy convencido y que quizá sí debería sumarse en la fila de vendidos pero con un aviso"**. [D] provisional; RV-08 |
+| 10 | Devueltos al líder | **"Los devueltos se restan"** (10 recibidos y 2 devueltos → Recibidos 8). [D] |
+| 11 | Con novedad en la fila | **"la fila debe llevar un aviso, pero aún así cuenta como los recibidos."** [D] Aviso arriba «N libros con novedad» con **Ver** (nunca bloquea) y aviso en la fila |
+| 12 | Títulos y orden | **"Aparecen en orden de mayor venta y sí, salen solo los títulos mayor que 0."** [D] Recibidos > 0; a igual venta, por nombre |
+| 13 | Tocar una fila | Abre los Ejemplares de ese título; la fila lleva la portada. **"vale"** [D] |
+| 14 | Mensaje para el líder (PD-08) | **"Hola, líder, este es mi cuadro actualizado a fecha de... y una tablita con el nombre"**. [D] Una línea por título («6 vendidos, 0 en físico, 6 recibidos»), Total, Compra y Venta **siempre** (aunque estén ocultas) y «Ojo: N libro con novedad (…)» si hay. BR-GOAL-05 |
+| 15 | Minibooks y meta | **"por ahora no hagamos nada de minibooks"**; la barra de meta: **"Todavía no la pondremos, así que no decidamos eso todavía"** (DT-02 sigue abierta). [D] |
+
 ## Ronda 40 — Fotos que no se perdían, la ficha que no se refrescaba y quitar un libro (2026-11-27)
 
 | # | Tema | Resultado |
