@@ -20,6 +20,7 @@ export const fakeCopyRepository = (overrides: Partial<CopyRepository> = {}): Cop
   listStock: vi.fn(),
   listInStockOfTitle: vi.fn(),
   listFlagged: vi.fn(),
+  listForStocktake: vi.fn(),
   listAll: vi.fn(),
   getDetail: vi.fn(),
   updateReceivedDate: vi.fn(),

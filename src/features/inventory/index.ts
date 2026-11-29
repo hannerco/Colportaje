@@ -16,6 +16,7 @@ export {
   useInStockCopiesOfTitle,
   useInStockSummary,
   useReceivedDateOptions,
+  useStocktake,
   useUpdateReceivedDate,
 } from './hooks';
 export { addCopiesBatch, type AddCopiesBatchDeps } from './use-cases/add-copies-batch';
@@ -81,6 +82,7 @@ export {
 } from '@/domain/add-batch';
 // HU-PAN-INV-01: Libros en físico y Por resolver.
 export { InStockScreen, type FlaggedResolution, type InStockScreenProps } from './screens/InStockScreen';
+export { StocktakeScreen, type StocktakeScreenProps } from './screens/StocktakeScreen';
 export { FlaggedCopiesList, type FlaggedCopiesListProps } from './components/FlaggedCopiesList';
 export { SwipeRow, type SwipeRowProps } from './components/SwipeRow';
 // HU-PAN-INV-02: lista de ejemplares.
@@ -94,3 +96,4 @@ export { TitleTile, type TitleTileProps } from './components/TitleTile';
 export { QuantityControl, type QuantityControlProps } from './components/QuantityControl';
 // HU-PAN-INV-05: devolver al líder.
 export { ReturnToLeaderScreen, type ReturnToLeaderScreenProps } from './screens/ReturnToLeaderScreen';
+export { buildStocktakeMessage } from './stocktake-message';

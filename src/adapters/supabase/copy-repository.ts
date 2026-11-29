@@ -12,6 +12,7 @@ import { appError, COMMON_ERROR_CODES } from '@/domain/shared/errors';
 import { err, ok } from '@/domain/shared/result';
 import type { LocalDate } from '@/domain/time';
 import type { FlaggedCopyInput, StockCopy } from '@/domain/inventory';
+import type { StocktakeCopy } from '@/domain/stocktake';
 import type { CopyRepository } from '@/repositories';
 import type { GetSupabaseClient } from './client';
 import { mapPostgrestError, mapRpcError } from './errors';
@@ -186,6 +187,20 @@ export function createSupabaseCopyRepository(getClient: GetSupabaseClient): Copy
           };
         }),
       );
+    },
+
+    async listForStocktake() {
+      const client = getClient();
+      const rows = await selectAll((from, to) =>
+        client
+          .from('copy')
+          .select(STOCKTAKE_COLUMNS)
+          .neq('status', 'returned_to_leader')
+          .is('deleted_at', null)
+          .order('id')
+          .range(from, to),
+      );
+      return rows.ok ? ok(rows.value.map(toStocktakeCopy)) : rows;
     },
 
     async listAll() {
@@ -395,6 +410,25 @@ const addCopiesDetails = (code: string, detail: string | null) => {
 const createdRowsSchema = z.array(
   z.object({ copy_id: z.uuid(), title_id: z.uuid(), number: z.number().int().positive() }),
 );
+
+const STOCKTAKE_COLUMNS = 'id, title_id, status, public_price_snapshot, colportor_price_snapshot' as const;
+
+const stocktakeRowSchema = z.object({
+  title_id: z.uuid(),
+  status: z.enum(['in_stock', 'sold', 'flagged', 'lost', 'returned_to_leader']),
+  public_price_snapshot: z.number().int().nullable(),
+  colportor_price_snapshot: z.number().int(),
+});
+
+const toStocktakeCopy = (raw: unknown): StocktakeCopy => {
+  const row = stocktakeRowSchema.parse(raw);
+  return {
+    titleId: row.title_id,
+    status: row.status,
+    publicPriceSnapshot: row.public_price_snapshot,
+    colportorPriceSnapshot: row.colportor_price_snapshot,
+  };
+};
 
 const STOCK_COLUMNS = 'id, title_id, number, status, received_at' as const;
 

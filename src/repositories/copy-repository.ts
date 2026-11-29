@@ -3,6 +3,7 @@ import type { CopiesListCopy } from '@/domain/copies-list';
 import type { CopyEvent } from '@/domain/copy';
 import type { DetailCopy } from '@/domain/copy-detail';
 import type { FlaggedCopyInput, StockCopy } from '@/domain/inventory';
+import type { StocktakeCopy } from '@/domain/stocktake';
 import type { AppError } from '@/domain/shared/errors';
 import type { Result } from '@/domain/shared/result';
 import type { Instant, LocalDate } from '@/domain/time';
@@ -38,6 +39,12 @@ export interface CopyRepository {
    * Errores: `NETWORK_ERROR`.
    */
   listFlagged(): Promise<Result<FlaggedCopyInput[], AppError>>;
+
+  /**
+   * Ejemplares no eliminados ni devueltos al líder, con sus precios copiados, para Hacer inventario (F-22,
+   * ADR-0053). Errores: `NETWORK_ERROR`.
+   */
+  listForStocktake(): Promise<Result<StocktakeCopy[], AppError>>;
 
   /** Todos los ejemplares no eliminados, para la lista de ejemplares (HU-INV-04). Errores: `NETWORK_ERROR`. */
   listAll(): Promise<Result<CopiesListCopy[], AppError>>;

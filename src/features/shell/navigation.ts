@@ -34,6 +34,8 @@ export const ROUTES = {
   depositReceipt: (id: string) => `/dinero/abibonos/${encodeURIComponent(id)}/recibo`,
   /** La lista de Abibonos con uno abierto en la Ventana de detalle (escritorio, #29). */
   depositInList: (id: string) => `/dinero/abibonos?abibono=${encodeURIComponent(id)}`,
+  /** Hacer inventario (F-22, ADR-0053). */
+  stocktake: '/hacer-inventario',
   /** Admin · Usuarios (ronda 34, #43). */
   adminUsers: '/admin/usuarios',
 } as const;
@@ -46,7 +48,7 @@ export const NAV_HREFS: Record<NavId, string> = {
   minibooks: '/minibooks',
   calendar: '/calendario',
   money: ROUTES.money,
-  stocktake: '/hacer-inventario',
+  stocktake: ROUTES.stocktake,
   settings: '/ajustes',
   admin: '/admin',
 };
@@ -65,6 +67,7 @@ export const PREFETCH_ROUTES: readonly string[] = [
   ROUTES.copies,
   ROUTES.deposits,
   ROUTES.newDeposit,
+  NAV_HREFS.stocktake,
   NAV_HREFS.settings,
   NAV_HREFS.admin,
 ];
@@ -99,7 +102,7 @@ export const appNavItems = (isAdmin: boolean): NavId[] => (isAdmin ? [...ALL_NAV
  * Los módulos que todavía no están terminados: su ruta muestra «Próximamente». Ajustes tiene su versión mínima y Admin,
  * por ahora, solo el Catálogo (HU-PAN-ADM-01).
  */
-export const COMING_SOON: readonly NavId[] = ['today', 'minibooks', 'calendar', 'stocktake'];
+export const COMING_SOON: readonly NavId[] = ['today', 'minibooks', 'calendar'];
 
 /** El módulo activo según la ruta (`/inventario/...` → Inventario, `/dinero/...` → Dinero…); lo demás, Clientes. */
 export const navIdForPath = (pathname: string): NavId => {

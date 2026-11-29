@@ -46,6 +46,9 @@ const GROUPS: { title: string; rows: Row[] }[] = [
       { name: 'window-side', design: 'panel-lateral', lucide: 'panel-right', usage: 'Ventana lateral' },
       { name: 'window-center', design: 'panel-centro', lucide: 'app-window', usage: 'Ventana centrada' },
       { name: 'window-page', design: 'pagina', lucide: 'square', usage: 'Ventana como página' },
+      { name: 'copy', design: 'copiar', lucide: 'copy', usage: 'Copiar resumen (Hacer inventario)' },
+      { name: 'show', design: 'ojo', lucide: 'eye', usage: 'Mostrar cifras' },
+      { name: 'hide', design: 'ojo-cerrado', lucide: 'eye-off', usage: 'Ocultar cifras' },
     ],
   },
   {
@@ -107,7 +110,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Ícono de Lucide (licencia ISC) con nombre propio de Colportor: 47 íconos, siempre con trazo 1,8 sobre 24 × 24. Cambiar el ícono Lucide asignado a un nombre lo cambia en toda la web. Decorativo por defecto; con «etiqueta» se anuncia.',
+          'Ícono de Lucide (licencia ISC) con nombre propio de Colportor: 50 íconos, siempre con trazo 1,8 sobre 24 × 24. Cambiar el ícono Lucide asignado a un nombre lo cambia en toda la web. Decorativo por defecto; con «etiqueta» se anuncia.',
       },
     },
   },
@@ -225,16 +228,16 @@ function FullSet() {
   );
 }
 
-/** CA-5: exactamente 47 íconos, cada uno el de su nombre Lucide en la tabla. */
+/** CA-5: exactamente 50 íconos, cada uno el de su nombre Lucide en la tabla. */
 export const JuegoCompleto: Story = {
   name: 'Juego completo',
   render: () => <FullSet />,
   play: async ({ canvasElement }) => {
-    expect(ROWS).toHaveLength(47);
+    expect(ROWS).toHaveLength(50);
     expect(new Set(ROWS.map((r) => r.name))).toEqual(new Set(ICON_NAMES));
     for (const frame of frames(canvasElement)) {
       const cells = [...frame.querySelectorAll<HTMLElement>('[data-row]')];
-      expect(cells).toHaveLength(47);
+      expect(cells).toHaveLength(50);
       for (const cell of cells)
         expect(cell.querySelector('svg')!.classList.contains(`lucide-${cell.dataset.expected}`)).toBe(true);
     }
