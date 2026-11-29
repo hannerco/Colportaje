@@ -384,3 +384,80 @@ EXPLORACIÓN (sin decidir): el color de "Entregado". Muestra DOS variantes, una 
 REGLAS DE COPY: "Por cobrar", "Cobrado", "Entregado" (nunca "Sin reclamar", "Reclamado" ni "En la calle").
 "Abibono" se conserva, con tooltip "Entrega al líder".
 ```
+
+## Prompt — módulo Hacer inventario, escritorio (ronda 39)
+
+Pegar en un chat de diseño nuevo, en el mismo proyecto, con la skill `colportor-diseno`. Adjuntar la captura de la tabla de Notion del dueño (`04-diseno/referencias/ref-5-notion-hacer-inventario.png`). Reglas: BR-COPY-14, BR-GOAL-02..07 y ADR-0053. Primero **ESCRITORIO claro**; el celular y el oscuro, cuando el dueño elija. **Pegar todo lo que sigue:**
+
+```
+Diseña el módulo HACER INVENTARIO de Colportor en ESCRITORIO (1440) y en CLARO, en el mismo lienzo y con el
+mismo sistema de diseño (tokens; sin tamaños ni colores literales). Antes de empezar, ponte al día con la
+skill colportor-diseno y lee en el lienzo: InvEscritorio (Libros en físico: filas con portada), DineroEscritorio
+y ResumenDinero (tarjeta con cifra y ojo), Pestanas, Aviso, Franja, FilaLista, Portada, TarjetaMetrica,
+Plantilla-Lista y Navegacion. Reutiliza esas piezas; no inventes un estilo nuevo.
+Sin textos explicativos (ⓘ solo si hace falta) y un solo botón principal. Dinero en COP sin decimales
+($1.250.000), fechas dd/mm/aaaa. No inventes reglas: lo que no esté aquí, déjalo como espacio reservado.
+
+QUÉ ES: el cuadre con el líder. El colportor le cuenta, por título, cuántos vendió, cuántos tiene en físico y
+cuántos recibió, y cuánto suma. Se abre de noche, en el computador. Es un módulo propio: en la barra lateral
+está en el grupo "Dinero", debajo de "Dinero", con el ícono de Hacer inventario (activo).
+
+LA PANTALLA (de arriba abajo):
+1) Encabezado "Hacer inventario". La acción principal es "Copiar resumen" (único botón principal).
+2) UN SOLO SELECTOR, con el mismo control de Dinero: Culturales | Religiosos | Todos. Abre en Culturales.
+   Cambia todo a la vez: el aviso, las tarjetas, la tabla y el mensaje que se copia. En "Todos", culturales y
+   religiosos van MEZCLADOS en una sola lista con un único total (sin bloques ni subtotales).
+3) AVISO DE NOVEDAD, solo si hay libros "con novedad" en lo elegido: "2 libros con novedad" y un enlace "Ver"
+   (abre esos ejemplares). Es un aviso, nunca bloquea. Si no hay, no aparece nada.
+4) DOS TARJETAS DE DINERO: "Compra" y "Venta". Abren SIEMPRE ocultas ("$ •••••") cada vez que se entra; UN
+   SOLO OJITO muestra u oculta las dos a la vez. Sin desglose, sin porcentajes, sin gráficos.
+   (Compra = lo vendido y lo perdido a precio colportor. Venta = lo vendido a precio público + lo perdido a
+   precio colportor. No hace falta explicarlo en pantalla.)
+5) TABLA POR TÍTULO, con la misma estética de las tablas del lienzo:
+   - Columnas, en este orden: Título (portada pequeña + nombre) · Vendidos · En físico · Recibidos.
+     Nada más: sin dinero por título, sin columnas de novedad, perdidos ni devueltos.
+   - Al pie, una FILA DE TOTAL con la suma de cada columna (como el "SUM" de Notion de la captura).
+   - Solo títulos con Recibidos > 0, del MÁS VENDIDO al menos vendido (a igual venta, por nombre).
+   - Toda la fila es tocable (hover y presionado comunes del lienzo): abre los Ejemplares de ese título.
+   - AVISO EN LA FILA: si un título tiene libros con novedad o perdidos, Vendidos + En físico no llega a
+     Recibidos. Esa fila lleva una marca pequeña: "1 con novedad" y/o "1 perdido". Ejemplo de fila:
+     "El lenguaje del amor · 6 · 3 · 10" con "1 con novedad". Un perdido NO suma en Vendidos.
+     Ningún texto puede insinuar que el líder asuma una pérdida.
+6) COPIAR RESUMEN: al tocarlo, aviso breve "Resumen copiado". Muestra en un tablero aparte (como nota, no como
+   pantalla) cómo queda el texto pegado en WhatsApp:
+     Hola, líder. Este es mi inventario de Culturales al 27 de noviembre de 2026:
+
+     • Me casaría de nuevo contigo: 6 vendidos, 0 en físico, 6 recibidos
+     • El lenguaje del amor: 5 vendidos, 1 en físico, 6 recibidos
+     …
+     Total: 217 vendidos, 2 en físico, 219 recibidos
+
+     Compra: $8.680.000
+     Venta: $13.020.000
+
+     Ojo: 1 libro con novedad (El lenguaje del amor)
+   Compra y Venta van en el mensaje aunque en la pantalla estén ocultas; la línea "Ojo" solo si hay novedades.
+
+DATOS DE EJEMPLO: usa títulos del catálogo real (scripts/data/catalog.json). Culturales: Me casaría de nuevo
+contigo, El lenguaje del amor, Estoy aquí, para ser feliz, Familias felices, no perfectas, Nutrición y salud,
+Jugos, batidos y bebidas, El difícil arte de ser padres… Religiosos: Biblia 14 pst HOLMAN, Biblia Forro HSM…
+Incluye al menos un título con novedad y uno con un perdido.
+
+FUERA DE ALCANCE (no lo dibujes): minibooks, barra de meta, otros totalizadores (Por cobrar, Abonado al líder,
+Diferencia, Total clientes…), "Perdidos asumidos", "A responder al líder", exportar PDF/CSV, historial de cortes.
+
+PROPUESTAS: en la pestaña "Propuestas", una sección "Hacer inventario · escritorio (27/11/2026)" con 3
+propuestas REALMENTE distintas de la pantalla completa (Prop-13 A, B y C). Por ejemplo, varía:
+ - dónde viven las tarjetas Compra / Venta y el ojito (arriba como en Dinero, en una columna lateral junto a la
+   tabla, o dentro de la fila de total);
+ - cómo se ve el aviso en la fila (marca junto a Recibidos, segunda línea bajo el título, o ícono con texto
+   al pasar el cursor);
+ - si el selector lleva o no el conteo de títulos de cada opción.
+Cada propuesta, con estos estados: normal (cifras ocultas), cifras visibles, "Todos", con aviso de novedad,
+"Resumen copiado", cargando, vacío (sin libros recibidos: deja el texto como espacio reservado) y sin conexión
+(se puede ver y copiar). Márcalas con su nombre, sin texto explicativo. Cuando el dueño elija, se pasa a las
+pantallas reales, se hace el celular y luego el oscuro.
+
+REGLAS DE COPY: "En físico" (nunca "En inventario"), "Recibidos", "Vendidos", "Compra", "Venta",
+"Copiar resumen", "con novedad", "perdido". "Título" es el libro; "Ejemplar" es la unidad.
+```

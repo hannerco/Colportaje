@@ -21,7 +21,7 @@ Un ADR por decisión relevante. Formato: contexto → decisión → alternativas
 | 0012 | Calendario con tres tipos de evento | Aceptado |
 | 0013 | Política de fotos | Aceptado |
 | 0014 | Búsqueda y dirección | Aceptado |
-| 0015 | Totalizadores en Hacer inventario | Aceptado |
+| 0015 | Totalizadores en Hacer inventario | Reemplazado en parte por ADR-0053 |
 | 0016 | Meta de bonificación | Aceptado |
 | 0017 | Favoritos y agregar a inventario (antigüedad cancelada, ronda 21) | Reemplazado en parte por ADR-0043 |
 | 0018 | Navegación base | Aceptado (base; el diseño decide) |
@@ -34,7 +34,7 @@ Un ADR por decisión relevante. Formato: contexto → decisión → alternativas
 | 0025 | Devoluciones, saldo a favor y sin reembolsos | Aceptado (revisado) |
 | 0026 | Elección de ejemplares uno por uno | Aceptado (ampliado por ADR-0044) |
 | 0027 | Invitaciones y restablecimiento por enlace desde el panel de admin | Aceptado |
-| 0028 | Pérdidas, "A responder al líder" y devolución al líder | Reemplazado en parte por ADR-0043 |
+| 0028 | Pérdidas, "A responder al líder" y devolución al líder | Reemplazado en parte por ADR-0043 y ADR-0053 |
 | 0029 | Estilo Notion, barra de vista única y navegación por íconos | Aceptado (stack de UI reemplazado por ADR-0050) |
 | 0030 | Formato regional y preferencias de usuario | Aceptado |
 | 0031 | Tarjeta "Por entregar" en Hoy | Aceptado (revisado) |
@@ -59,6 +59,7 @@ Un ADR por decisión relevante. Formato: contexto → decisión → alternativas
 | 0050 | Front con Storybook y la biblioteca de componentes del diseño (CSS Modules + tokens + Radix, Lucide, nombres en inglés) | Aceptado |
 | 0051 | El cliente nuevo solo existe al guardarlo | Aceptado (el §3, subir las fotos, lo cambia ADR-0054) |
 | 0052 | Abonos a mano, sin plan automático; nada obliga, todo es aviso | Aceptado (reemplaza ADR-0039 y, en lo que obliga, ADR-0033 y ADR-0045) |
+| 0053 | Hacer inventario simplificado: tres columnas, Compra y Venta, y el perdido se cobra como vendido | Aceptado (reemplaza en parte ADR-0015 y ADR-0028) |
 | 0054 | Bandeja de fotos: ninguna foto se pierde sin que la persona lo decida | Aceptado (cambia ADR-0051 §3) |
 
 ## Plantilla

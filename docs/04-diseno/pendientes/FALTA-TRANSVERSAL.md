@@ -8,7 +8,7 @@ Lo que cruza varios módulos o es un módulo entero sin diseño (05/11/2026).
 | **Hoy** | Calendario del día, Por cobrar con Cobrar, libros en físico, barra de meta; lugar de "Por entregar" (OQ-40) | BR-CAL-07..09 |
 | **Calendario** | Visitas (con y sin cliente), capacitaciones, recordatorios, semana desde domingo | BR-CAL-01..06 |
 | **Minibooks** | Ventas, canje por saldo a favor, asignación a Abibonos, totales propios (OQ-34) | BR-MBK-01..09 |
-| **Hacer inventario** | Tabla por título, totalizadores, perdidos asumidos, "Copiar resumen" | BR-GOAL-02..07 |
+| **Hacer inventario** | Selector, aviso de novedad, Compra y Venta con ojito, tabla Vendidos · En físico · Recibidos, "Copiar resumen". **Reglas cerradas en la ronda 39 (2026-11-27); prompt de diseño listo, falta el diseño** | BR-GOAL-02..07, ADR-0053 |
 | **Admin** | Catálogo, ajustes, usuarios, invitaciones y restablecimiento por enlace | BR-USR-04..07, BR-TIT-* |
 | **Login y Ajustes** | Inicio de sesión, formato de hora, modo administrador, cerrar sesión | BR-USR-02, BR-GEN-07 |
 

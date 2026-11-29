@@ -245,8 +245,9 @@ deposit.difference = total − expected
 cash_to_deliver    = Σ paid_amount de payments collected con method = cash       (análogo transfer_to_deliver)
 to_deliver_total   = cash_to_deliver + transfer_to_deliver   (tarjeta "Por entregar" en Hoy; excluye minibooks y canceled)
 bonus_progress     = Σ colportor_price_snapshot de copies culturales vendidas ÷ bonus_goal   (barra: min(1, ·))
-lost_assumed_value = Σ colportor_price_snapshot de copies lost   (libros; los minibooks perdidos no cuentan)
-owed_to_leader     = Mi compra (Σ colportor_price_snapshot de vendidos) + lost_assumed_value
+stocktake_received = # copies no eliminadas ni returned_to_leader = sold + in_stock + flagged + lost   (por título; ronda 39)
+stocktake_purchase = Σ colportor_price_snapshot de copies sold y lost          («Compra»; libros del alcance, sin minibooks)
+stocktake_sale     = Σ public_price_snapshot de sold + Σ colportor_price_snapshot de lost   («Venta»)
 minibooks.income   = Σ amount de minibook_sale con payment_source = cash
 minibooks.cost     = Σ colportor_price_snapshot de copies vendidas con minibook_sale_id
 minibooks.net      = income − cost

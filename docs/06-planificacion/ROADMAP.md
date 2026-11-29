@@ -21,7 +21,7 @@ Plan sugerido (cada hito con pruebas; el orden es también el **orden de recorte
 | 7–8 | **Vender y abonos** | **Nuevo cliente (ficha viva)**, abonos (cuota inicial, programado, extra, cobrar, parcial, prórroga), **alerta de abonos que no cuadran**, devolución con motivo, saldo a favor |
 | 9–10 | **Dinero y minibooks** | Dinero (por entregar, por método), Abibono (autocálculo, diferencia, recibo, confirmar, **reabrir**), minibooks (ventas, stock, asignación, `client_credit`) |
 | 11 | **Hoy y calendario** | Hoy (tarjeta **Por entregar**, aviso único de vencidos, lista cronológica), calendario (abonos, visitas, capacitaciones), recordatorios en app, semana desde domingo, formato 12/24 h |
-| 12 | **Hacer inventario y metas** | Tabla, 8 totalizadores + perdidos + A responder, selector de categoría, **Copiar resumen**, barra de meta |
+| 12 | **Hacer inventario y metas** | Tabla Vendidos · En físico · Recibidos, selector Culturales / Religiosos / Todos, Compra y Venta con ojito, **Copiar resumen** (ronda 39); barra de meta (DT-02) |
 | 13 | **Calidad** | Tooltips, estilo Notion pulido, lectura sin conexión, estados vacíos/error, E2E completos, backups (cada 2 días) + ping anti-pausa, aviso de datos |
 | 14 | **Piloto** | Uso real del dueño, correcciones, preparar a los demás colportores |
 
