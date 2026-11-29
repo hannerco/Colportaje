@@ -1,6 +1,7 @@
 // Vista de la lista de abonos ↔ URL (HU-PAN-DIN-01): pestaña, método, «solo vencidos», orden y búsqueda viven en la
 // URL (`?vista=por-cobrar&vencidos=1&orden=cliente-asc&q=ana`) para volver a la misma vista con «atrás». Lo que
 // coincide con la vista por defecto no se escribe; un valor desconocido se ignora.
+import { searchFromQuery } from '../shared/search-query';
 import {
   DEFAULT_PAYMENTS_LIST_PARAMS,
   defaultPaymentsSort,
@@ -41,7 +42,7 @@ export const paymentsListParamsFromUrl = (query: URLSearchParams): PaymentsListP
     view,
     method: keyOf(METHODS, query.get('metodo') ?? '') ?? null,
     overdueOnly: query.get('vencidos') === '1',
-    search: (query.get('q') ?? '').trim(),
+    search: searchFromQuery(query),
     sort: key ? { key, dir: dir === 'asc' || dir === 'desc' ? dir : fallback.dir } : fallback,
   };
 };

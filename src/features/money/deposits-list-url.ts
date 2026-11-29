@@ -1,6 +1,7 @@
 // Vista de la lista de Abibonos ↔ URL (HU-PAN-DIN-03): orden y búsqueda viven en la URL (`?orden=total-asc&q=oct`) para
 // volver a la misma vista con «atrás». Lo que coincide con la vista por defecto no se escribe; un valor desconocido se
 // ignora.
+import { searchFromQuery } from '../shared/search-query';
 import {
   DEFAULT_DEPOSITS_LIST_PARAMS,
   type DepositsListParams,
@@ -20,7 +21,7 @@ export const depositsListParamsFromUrl = (query: URLSearchParams): DepositsListP
   const key = cut > 0 ? keyOf(text.slice(0, cut)) : undefined;
   const dir = text.slice(cut + 1);
   return {
-    search: (query.get('q') ?? '').trim(),
+    search: searchFromQuery(query),
     sort: key ? { key, dir: dir === 'asc' || dir === 'desc' ? dir : defaults.sort.dir } : defaults.sort,
   };
 };
