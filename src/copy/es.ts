@@ -1545,6 +1545,60 @@ export const copy = {
       error: { title: 'No se pudo cargar', text: 'Inténtalo otra vez.' },
     },
   },
+  /** Hacer inventario: el cuadre con el líder (F-22, BR-GOAL-05, ADR-0053; lienzo Prop-13, 29/11/2026). */
+  stocktake: {
+    title: 'Hacer inventario',
+    scopes: { label: 'Libros', cultural: 'Culturales', religious: 'Religiosos', all: 'Todos' },
+    copySummary: 'Copiar resumen',
+    copied: 'Resumen copiado',
+    copyFailed: 'No se pudo copiar. Inténtalo otra vez.',
+    flaggedNotice: (n: number) => (n === 1 ? '1 libro con novedad' : `${n} libros con novedad`),
+    seeFlagged: 'Ver',
+    seeFlaggedLabel: 'Ver los libros con novedad',
+    tableLabel: 'Libros por título',
+    columns: { title: 'Título', sold: 'Vendidos', onHand: 'En inventario', total: 'Total' },
+    totalRow: 'Total',
+    openCopies: (name: string) => `Ver ejemplares de ${name}`,
+    /** Marca en la celda de Vendidos (BR-COPY-14). */
+    lostMark: (n: number) =>
+      n === 1 ? '1 de estos vendidos está perdido' : `${n} de estos vendidos están perdidos`,
+    /** Marca en la celda de En inventario (BR-COPY-14). */
+    flaggedMark: (n: number) => (n === 1 ? '1 de estos tiene novedad' : `${n} de estos tienen novedad`),
+    money: {
+      label: 'Precio colportor y precio público',
+      colportor: 'Precio colportor',
+      public: 'Precio público',
+      /** Las cifras abren ocultas cada vez (BR-GOAL-05). */
+      hidden: '$ •••••',
+      show: 'Mostrar cifras',
+      hide: 'Ocultar cifras',
+    },
+    empty: {
+      title: 'Aún no tienes libros',
+      text: 'Cuando agregues libros a tu inventario, aquí verás cuántos vendiste y cuántos tienes.',
+    },
+    error: { title: 'No se pudo cargar el inventario', text: 'Inténtalo otra vez.' },
+    /** El texto que se copia para WhatsApp (BR-GOAL-05). */
+    message: {
+      /** El alcance como se nombra en el saludo; «Todos» no lleva nombre. */
+      scope: { cultural: 'Culturales', religious: 'Religiosos', all: null } as Record<
+        'cultural' | 'religious' | 'all',
+        string | null
+      >,
+      greeting: (scope: string | null, date: string) =>
+        scope
+          ? `Hola, líder. Este es mi inventario de ${scope} al ${date}:`
+          : `Hola, líder. Este es mi inventario al ${date}:`,
+      counts: (sold: number, onHand: number) =>
+        `${sold} ${sold === 1 ? 'vendido' : 'vendidos'}, ${onHand} en inventario`,
+      line: (name: string, counts: string) => `• ${name}: ${counts}`,
+      total: (counts: string) => `Total: ${counts}`,
+      colportor: (amount: string) => `Precio colportor: ${amount}`,
+      public: (amount: string) => `Precio público: ${amount}`,
+      flagged: (n: number, names: string) =>
+        `Ojo: ${n} ${n === 1 ? 'libro' : 'libros'} con novedad (${names})`,
+    },
+  },
   /**
    * Mensaje de cada `AppError.code` (HU-PAN-BASE-01, 00-REGLAS-COMUNES §3). Una prueba falla si un código que exporta
    * el back no tiene texto aquí. Las pantallas lo leen con `useAppErrorMessage`; el texto del campo afectado

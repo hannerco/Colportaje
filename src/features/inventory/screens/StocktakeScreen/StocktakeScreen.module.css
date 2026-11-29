@@ -1,0 +1,325 @@
+/* Hacer inventario (lienzo «Prop-13 · Hacer inventario · escritorio», 29/11/2026). */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.screen[data-shape='mobile'] {
+  gap: var(--space-3);
+}
+
+/* ─── Encabezado: título, selector y «Copiar resumen» en una línea ─── */
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--size-header);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-title);
+  font-weight: var(--weight-title);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ─── Aviso de novedad ─── */
+.notice {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  box-sizing: border-box;
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-control-bg);
+  box-shadow: var(--shadow-control);
+  color: var(--color-text);
+  font-size: var(--text-body);
+}
+
+.noticeIcon {
+  color: var(--color-bad);
+}
+
+.noticeLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-sm);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent-text);
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.noticeLink:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* ─── Tabla ─── */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--color-text);
+  font-size: var(--text-body);
+  font-variant-numeric: var(--font-numeric);
+}
+
+.table thead th {
+  height: var(--size-data-row);
+  padding: 0 var(--space-4) 0 var(--space-2);
+  background: var(--color-table-head);
+  color: var(--color-text-2);
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-regular);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.table thead th:first-child {
+  padding-inline-start: var(--space-4);
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+}
+
+.table thead th:last-child {
+  border-start-end-radius: var(--radius-sm);
+  border-end-end-radius: var(--radius-sm);
+}
+
+.table tbody td {
+  height: var(--size-list-row);
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border-top: 1px solid var(--color-row-line);
+  vertical-align: middle;
+}
+
+.table tbody tr:first-child td {
+  border-top-color: transparent;
+}
+
+.table tbody td:first-child {
+  padding-inline-start: var(--space-4);
+}
+
+.row {
+  composes: host from '../../../../ui/styles/interactive-row.module.css';
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.link {
+  composes: link from '../../../../ui/styles/interactive-row.module.css';
+  font-weight: var(--weight-medium);
+}
+
+.count,
+.total {
+  text-align: end !important;
+  white-space: nowrap;
+}
+
+.count {
+  width: var(--size-stocktake-count);
+}
+
+.total {
+  width: var(--size-stocktake-total);
+}
+
+.cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.cell[data-zero] {
+  color: var(--color-text-3);
+}
+
+/* ─── Marca de perdido o novedad con su globo ─── */
+.markWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-stocktake-mark);
+  height: var(--size-stocktake-mark);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-bad);
+  cursor: pointer;
+}
+
+.mark:hover,
+.mark:focus-visible,
+.mark[data-open] {
+  background: var(--color-bad-bg);
+}
+
+.mark:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.tip {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: calc(100% + var(--space-2));
+  visibility: hidden;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-toast);
+  box-shadow: var(--shadow-modal);
+  color: var(--color-on-toast);
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-duration-fade) var(--motion-ease);
+}
+
+@media (hover: hover) {
+  .markWrap:hover .tip {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+.mark:focus-visible + .tip,
+.mark[data-open] + .tip {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* ─── Fila de total con las dos cifras ─── */
+.table tfoot th,
+.table tfoot td {
+  height: var(--size-stocktake-total-row);
+  padding: 0 var(--space-4) 0 var(--space-2);
+  border-top: 1px solid var(--color-text);
+  font-weight: var(--weight-title);
+}
+
+.table tfoot th {
+  padding-inline-start: var(--space-4);
+  text-align: start;
+}
+
+.totalHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.money {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-weight: var(--weight-regular);
+}
+
+.figure {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: var(--leading-tight);
+}
+
+.figureLabel {
+  color: var(--color-text-2);
+  font-size: var(--text-secondary);
+}
+
+.figureValue {
+  color: var(--color-text);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+.figureValue[data-hidden] {
+  color: var(--color-text-2);
+}
+
+/* ─── Celular (a criterio, sin diseño propio): la misma tabla, fija al ancho; el título baja de línea dentro de su
+   columna y nunca pasa por encima de los números. ─── */
+.screen[data-shape='mobile'] .table {
+  table-layout: fixed;
+}
+
+.screen[data-shape='mobile'] .count {
+  width: var(--size-stocktake-count-mobile);
+}
+
+.screen[data-shape='mobile'] .total {
+  width: var(--size-stocktake-total-mobile);
+}
+
+.screen[data-shape='mobile'] .table thead th {
+  font-size: var(--text-caption);
+  line-height: var(--leading-tight);
+  white-space: normal;
+}
+
+.screen[data-shape='mobile'] .table thead th,
+.screen[data-shape='mobile'] .table tbody td,
+.screen[data-shape='mobile'] .table tfoot th,
+.screen[data-shape='mobile'] .table tfoot td {
+  padding-inline: var(--space-2);
+}
+
+.screen[data-shape='mobile'] .table tbody td:first-child,
+.screen[data-shape='mobile'] .table thead th:first-child,
+.screen[data-shape='mobile'] .table tfoot th {
+  padding-inline-start: var(--space-2);
+}
+
+.screen[data-shape='mobile'] .title {
+  gap: var(--space-2);
+}
+
+.screen[data-shape='mobile'] .cell {
+  gap: var(--space-1);
+}
+
+.moneyMobile {
+  display: flex;
+  justify-content: flex-start;
+  padding: var(--space-2) var(--space-2) 0;
+}

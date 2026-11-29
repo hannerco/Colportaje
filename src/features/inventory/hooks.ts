@@ -9,6 +9,7 @@ import {
   type AddCopiesInput,
 } from '@/domain/add-batch';
 import { buildCopiesListView, type CopiesListParams } from '@/domain/copies-list';
+import { buildStocktake, type StocktakeScope } from '@/domain/stocktake';
 import { todayBogota, type LocalDate } from '@/domain/time';
 import { systemClock } from '@/lib/clock';
 import { catalogQueryKeys } from '../catalog';
@@ -16,6 +17,7 @@ import { unwrap } from '../shared/app-failure';
 import { useRepositories } from '../shared/repositories-provider';
 import { addCopiesBatch } from './use-cases/add-copies-batch';
 import { loadCopiesListData } from './use-cases/copies-list';
+import { loadStocktakeData } from './use-cases/stocktake';
 import { loadCopyDetail, updateReceivedDate } from './use-cases/copy-detail';
 import { restorePublicPrice, updateAgreedPrice } from './use-cases/agreed-price';
 import { flagCopy, resolveCopyIssue, undoResolveCopyIssue } from './use-cases/copy-issue';
@@ -39,6 +41,7 @@ export const inventoryQueryKeys = {
   copiesList: ['inventory', 'copies-list'] as const,
   copyDetail: (copyId: string) => ['inventory', 'copy-detail', copyId] as const,
   returnCandidates: ['inventory', 'return-candidates'] as const,
+  stocktake: ['inventory', 'stocktake'] as const,
 };
 
 /** Historial de un ejemplar, del más reciente al más antiguo (HU-INV-01). */
@@ -129,6 +132,19 @@ export function useCopiesList(params: CopiesListParams) {
     queryKey: inventoryQueryKeys.copiesList,
     queryFn: async () => unwrap(await loadCopiesListData({ copies, titles, customers })),
     select: (data) => buildCopiesListView(data.copies, data.titles, data.customers, params),
+  });
+}
+
+/**
+ * Hacer inventario (F-22, ADR-0053): la tabla por título, los totales y las dos cifras del alcance elegido. Cambiar
+ * el alcance no vuelve a leer: se calcula sobre la misma lectura (funciona sin conexión).
+ */
+export function useStocktake(scope: StocktakeScope) {
+  const { copies, titles } = useRepositories();
+  return useQuery({
+    queryKey: inventoryQueryKeys.stocktake,
+    queryFn: async () => unwrap(await loadStocktakeData({ copies, titles })),
+    select: (data) => buildStocktake(data.copies, data.titles, scope),
   });
 }
 

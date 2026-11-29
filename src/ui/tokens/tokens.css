@@ -384,6 +384,12 @@
   --size-map-pin-height: 46px;
   --size-map-pin-shadow: 10px;
   --size-swipe-action: 92px; /* acción detrás de una fila que se desliza (HU-PAN-INV-01) */
+  --size-stocktake-count: 160px; /* columnas Vendidos y En inventario de Hacer inventario (Prop-13) */
+  --size-stocktake-total: 140px; /* columna Total */
+  --size-stocktake-mark: 26px; /* marca de perdido o novedad en la celda */
+  --size-stocktake-total-row: 72px; /* fila de total, con las dos cifras */
+  --size-stocktake-count-mobile: 64px; /* en el celular: columnas Vendidos y En inventario */
+  --size-stocktake-total-mobile: 44px; /* en el celular: columna Total */
 }
 
 /* ─── Por plataforma · escritorio ───────────────────────────────────────────────────────────────── */

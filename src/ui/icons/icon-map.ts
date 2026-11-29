@@ -18,7 +18,10 @@ import {
   CircleSlash,
   ClipboardCheck,
   Clock,
+  Copy,
   Ellipsis,
+  Eye,
+  EyeOff,
   Info,
   Library,
   ListFilter,
@@ -85,6 +88,10 @@ export const ICON_MAP = {
   'window-side': { lucide: 'panel-right', icon: PanelRight },
   'window-center': { lucide: 'app-window', icon: AppWindow },
   'window-page': { lucide: 'square', icon: Square },
+  /** Hacer inventario (ronda 42): copiar el resumen y mostrar u ocultar las cifras. */
+  copy: { lucide: 'copy', icon: Copy },
+  show: { lucide: 'eye', icon: Eye },
+  hide: { lucide: 'eye-off', icon: EyeOff },
   // Estados
   scheduled: { lucide: 'clock', icon: Clock },
   collected: { lucide: 'circle-check', icon: CircleCheck },
@@ -107,7 +114,7 @@ export const ICON_MAP = {
   location: { lucide: 'map-pin', icon: MapPin },
 } as const satisfies Record<string, { lucide: string; icon: LucideIcon }>;
 
-/** Los 46 nombres: un nombre que no está en el mapa no compila (R2). */
+/** Los 50 nombres: un nombre que no está en el mapa no compila (R2). */
 export type IconName = keyof typeof ICON_MAP;
 
 export const ICON_NAMES = Object.keys(ICON_MAP) as IconName[];
