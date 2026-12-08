@@ -5,7 +5,7 @@ import type { AppError } from '@/domain/shared/errors';
 import { ok, type Result } from '@/domain/shared/result';
 import type { LocalDate } from '@/domain/time';
 import type { Connectivity, InvoiceRepository, StorageRepository } from '@/repositories';
-import { uploadPhotoFiles, type PhotoUploadDeps } from '../../photos/upload-photo';
+import { photoFiles, type PhotoSource, type PhotoUploadDeps } from '../../photos/upload-photo';
 import { runMutation } from '../../shared/run-mutation';
 
 const KIND = 'customer_invoice' as const;
@@ -28,9 +28,14 @@ export type CustomerInvoice = {
  */
 export async function createInvoiceWithPhoto(
   deps: InvoiceDeps,
-  input: { invoiceId: string; photoId: string; customerId: string; file: Blob },
+  input: PhotoSource & { invoiceId: string; photoId: string; customerId: string },
 ): Promise<Result<{ invoiceId: string }, AppError>> {
-  const files = await uploadPhotoFiles(deps, { photoId: input.photoId, kind: KIND, file: input.file });
+  const files = await photoFiles(deps, {
+    photoId: input.photoId,
+    kind: KIND,
+    file: input.file,
+    uploaded: input.uploaded,
+  });
   if (!files.ok) return files;
   const created = await deps.invoices.createWithPhoto({
     invoiceId: input.invoiceId,
@@ -43,9 +48,14 @@ export async function createInvoiceWithPhoto(
 /** Agrega otra foto (frente y reverso, p. ej.). Mismos errores que crear. */
 export async function addInvoicePhoto(
   deps: InvoiceDeps,
-  input: { invoiceId: string; photoId: string; file: Blob },
+  input: PhotoSource & { invoiceId: string; photoId: string },
 ): Promise<Result<void, AppError>> {
-  const files = await uploadPhotoFiles(deps, { photoId: input.photoId, kind: KIND, file: input.file });
+  const files = await photoFiles(deps, {
+    photoId: input.photoId,
+    kind: KIND,
+    file: input.file,
+    uploaded: input.uploaded,
+  });
   if (!files.ok) return files;
   return deps.invoices.addPhoto(input.invoiceId, { photoId: input.photoId, ...files.value });
 }

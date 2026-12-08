@@ -1,21 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { LocalDate } from '@/domain/time';
-import {
-  removeInvoicePhoto,
-  removePhoto,
-  replaceInvoicePhoto,
-  replacePhoto,
-  type LocalInvoice,
-  type LocalPhoto,
-} from './local-photos';
+import { removeInvoicePhoto, removePhoto, replaceInvoicePhoto, replacePhoto } from './local-photos';
 
-const photo = (photoId: string): LocalPhoto => ({
-  photoId,
-  file: new File(['x'], `${photoId}.jpg`, { type: 'image/jpeg' }),
-  thumbUrl: `blob:${photoId}`,
-});
+type Photo = { photoId: string; uploaded: null };
+const photo = (photoId: string): Photo => ({ photoId, uploaded: null });
 
-const invoice = (invoiceId: string, ...photoIds: string[]): LocalInvoice => ({
+const invoice = (invoiceId: string, ...photoIds: string[]) => ({
   invoiceId,
   number: '0012',
   date: '2026-11-24' as LocalDate,

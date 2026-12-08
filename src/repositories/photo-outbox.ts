@@ -1,3 +1,4 @@
+import type { DraftPhotoFiles } from '@/domain/customer-draft';
 import type { LocalDate } from '@/domain/time';
 
 /** A qué va una foto pendiente. Crecer = otro `type` (p. ej. el recibo de un Abibono) y su paso en la bandeja. */
@@ -23,8 +24,13 @@ export type PendingPhoto = {
   readonly ownerId: string;
   readonly customerId: string;
   readonly target: PendingPhotoTarget;
-  /** El archivo tal como salió de la cámara o la galería; se comprime al subirlo (BR-PHO-01). */
-  readonly file: Blob;
+  /**
+   * El archivo tal como salió de la cámara o la galería; se comprime al subirlo (BR-PHO-01). `null` si se tomó en otro
+   * equipo y ya está subido (`uploaded`): un cliente sin guardar que se terminó en otro equipo (ronda 44).
+   */
+  readonly file: Blob | null;
+  /** Sus archivos ya están en Storage (subidos con el cliente sin guardar): solo falta registrarla, sin volver a subir. */
+  readonly uploaded?: DraftPhotoFiles | null;
   /** Orden de llegada: se suben en ese orden (la primera foto de una factura la crea). */
   readonly queuedAt: number;
   /** Código del error que impide subirla y que no se arregla esperando; `null` mientras espera su turno. */

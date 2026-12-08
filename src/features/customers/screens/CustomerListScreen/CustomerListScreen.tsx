@@ -19,6 +19,7 @@ import type { EmptyStateProps } from '@/ui/organisms/EmptyState';
 import type { ViewBarFilters, ViewBarSort } from '@/ui/organisms/ViewBar';
 import { ListTemplate, type ListState, ListSkeletonFor } from '@/ui/templates/ListTemplate';
 import { customerListScreenState, type CustomerListScreenState } from '../../customer-list-screen-state';
+import { UnsavedCustomers, type UnsavedCustomersProps } from '../../components/UnsavedCustomers';
 import styles from './CustomerListScreen.module.css';
 
 export type CustomerListScreenProps = {
@@ -46,6 +47,11 @@ export type CustomerListScreenProps = {
   onNewCustomer: (name?: string) => void;
   /** La Ventana de detalle abierta, si la hay. */
   detail?: ReactNode;
+  /**
+   * Clientes sin guardar (ronda 44, BR-CUS-18), ya filtrados por la búsqueda: arriba, solo en Todos y al buscar. No
+   * cuentan en los conteos.
+   */
+  unsaved?: UnsavedCustomersProps;
 };
 
 const t = copy.customers.list;
@@ -92,6 +98,7 @@ export function CustomerListScreen({
   onOpenCustomer,
   onNewCustomer,
   detail,
+  unsaved,
 }: CustomerListScreenProps) {
   const state = customerListScreenState({ params, view, loading, error, isOnline });
   const set = (patch: Partial<CustomerListParams>) => onParamsChange({ ...params, ...patch });
@@ -237,6 +244,11 @@ export function CustomerListScreen({
         sort,
       }}
       banner={banner}
+      preface={
+        unsaved && (params.tab === 'all' || Boolean(params.search)) ? (
+          <UnsavedCustomers {...unsaved} />
+        ) : undefined
+      }
       state={LIST_STATE[state.kind]}
       emptyState={emptyState}
       detail={detail}

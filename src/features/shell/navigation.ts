@@ -12,6 +12,14 @@ export const ROUTES = {
   newCustomer: '/clientes/nuevo',
   /** «Crear «texto»» de la búsqueda sin resultados: Nuevo cliente con ese nombre (BR-CUS-14, HU-CLI-05). */
   newCustomerNamed: (name: string) => `/clientes/nuevo?nombre=${encodeURIComponent(name)}`,
+  /**
+   * Ronda 44: Nuevo cliente en blanco después de elegir «Crear otro cliente» (ya se preguntó por los clientes sin
+   * guardar), con el nombre de la búsqueda si lo hay.
+   */
+  newCustomerAnother: (name?: string) =>
+    `/clientes/nuevo?otro=1${name ? `&nombre=${encodeURIComponent(name)}` : ''}`,
+  /** Ronda 44: continuar un cliente sin guardar. */
+  continueCustomerDraft: (id: string) => `/clientes/nuevo?borrador=${encodeURIComponent(id)}`,
   customer: (id: string) => `/clientes/${encodeURIComponent(id)}`,
   /** La lista con la ficha abierta en la Ventana de detalle (escritorio). */
   customerInList: (id: string) => `/clientes?cliente=${encodeURIComponent(id)}`,

@@ -6,6 +6,7 @@ import {
   type CustomerListParams,
   type CustomerListView,
 } from '@/domain/customer-list';
+import { draftMatches, type CustomerDraftSummary } from '@/domain/customer-draft';
 import { localDate } from '@/domain/time';
 import { aCustomerListRow, aCustomerListView, aProspectRow } from '@/test-support/fixtures';
 import { Banner } from '@/ui/molecules/Banner';
@@ -74,6 +75,29 @@ const fakeView = (params: CustomerListParams): CustomerListView => {
   };
 };
 
+/** Ronda 44 (Prop-16): clientes sin guardar del diseño (uno sin nombre). */
+const NOW = new Date('2026-12-08T20:00:00Z');
+const DRAFTS: CustomerDraftSummary[] = [
+  {
+    id: 'd1',
+    name: 'María Gómez',
+    firstName: 'María',
+    phone: null,
+    bookCount: 2,
+    total: 170_000,
+    editedAt: new Date('2026-12-08T19:50:00Z'),
+  },
+  {
+    id: 'd2',
+    name: null,
+    firstName: null,
+    phone: '310 555 0123',
+    bookCount: 0,
+    total: 0,
+    editedAt: new Date('2026-12-07T15:00:00Z'),
+  },
+];
+
 type DemoProps = Omit<CustomerListScreenProps, 'nav' | 'params' | 'customerHref'> & {
   initialParams?: CustomerListParams;
   /** La vista sale de `fakeView` (interactiva) salvo que se dé una fija. */
@@ -91,11 +115,19 @@ function Demo({
   const [params, setParams] = useState(initialParams);
   const [selected, setSelected] = useState<string>();
   const data = interactive ? fakeView(params) : view;
+  // Como el contenedor: al buscar, solo los clientes sin guardar que coinciden.
+  const unsaved = props.unsaved && {
+    ...props.unsaved,
+    drafts: params.search
+      ? props.unsaved.drafts.filter((draft) => draftMatches(draft, params.search!))
+      : props.unsaved.drafts,
+  };
   const open = data?.rows.find((row) => row.id === selected);
   return (
     <div style={{ '--template-height': platform === 'mobile' ? '844px' : '900px' } as CSSProperties}>
       <CustomerListScreen
         {...props}
+        unsaved={unsaved}
         nav={{
           active: 'customers',
           items: APP_NAV_ITEMS,
@@ -391,4 +423,91 @@ export const ArchivadosYProspectos: Story = {
 };
 
 /** Las combinaciones en claro y oscuro × escritorio y móvil. */
+const unsavedArgs = (drafts: CustomerDraftSummary[]) => ({
+  drafts,
+  now: NOW,
+  continueHref: (id: string) => `#sin-guardar-${id}`,
+  onContinue: fn(),
+  onDiscard: fn(),
+});
+
+/** Ronda 44 (Prop-16): arriba, solo en Todos; no suman en los conteos («Todos 48» igual). */
+export const SinGuardar: Story = {
+  name: 'Sin guardar',
+  args: { unsaved: unsavedArgs(DRAFTS) },
+  play: async ({ canvasElement, args }) => {
+    for (const frame of frames(canvasElement)) {
+      const section = frame.querySelector<HTMLElement>('section:has(> h2)')!;
+      expect(section.textContent).toContain('Sin guardar');
+      expect(section.textContent).toContain('María Gómez');
+      expect(section.textContent).toContain('2 libros · $170.000');
+      expect(section.textContent).toContain('hace 10 min');
+      expect(section.textContent).toContain('Sin nombre');
+      expect(section.textContent).toContain('310 555 0123');
+      expect(section.textContent).toContain('ayer');
+      expect(tabs(frame)).toContain('Todos 48');
+    }
+    const first = frames(canvasElement)[0]!;
+    await userEvent.click(
+      first.querySelector<HTMLElement>('[aria-label="Continuar con María Gómez, sin guardar"]')!,
+    );
+    expect(args.unsaved!.onContinue).toHaveBeenCalledWith('d1');
+  },
+};
+
+/** Al buscar «mar» aparece María (sin guardar) arriba de los guardados que coinciden. */
+export const SinGuardarBuscar: Story = {
+  name: 'Sin guardar · buscar',
+  args: {
+    unsaved: unsavedArgs(DRAFTS),
+    initialParams: { ...DEFAULT_CUSTOMER_LIST_PARAMS, search: 'mar' },
+  },
+  play: async ({ canvasElement }) => {
+    for (const frame of frames(canvasElement)) {
+      const section = frame.querySelector<HTMLElement>('section:has(> h2)')!;
+      expect(section.textContent).toContain('María Gómez');
+      expect(section.textContent).not.toContain('Sin nombre');
+    }
+  },
+};
+
+/** En Deudores no se ven (no son deudores ni saldados). */
+export const SinGuardarEnDeudores: Story = {
+  name: 'Sin guardar · en Deudores no',
+  args: { unsaved: unsavedArgs(DRAFTS), initialParams: { ...DEFAULT_CUSTOMER_LIST_PARAMS, tab: 'debtors' } },
+  play: async ({ canvasElement }) => {
+    for (const frame of frames(canvasElement)) expect(frame.querySelector('section:has(> h2)')).toBeNull();
+  },
+};
+
+/** Escritorio: la basurita pregunta antes de descartar. */
+export const SinGuardarDescartar: Story = {
+  name: 'Sin guardar · descartar',
+  globals: { platform: 'desktop' },
+  args: { unsaved: unsavedArgs(DRAFTS) },
+  play: async ({ canvasElement, args }) => {
+    const frame = frames(canvasElement)[0]!;
+    await userEvent.click(button(frame, 'Descartar a María Gómez')!);
+    await waitFor(() => expect(frame.querySelector('[role="alertdialog"]')).not.toBeNull());
+    const dialog = frame.querySelector<HTMLElement>('[role="alertdialog"]')!;
+    expect(dialog.textContent).toContain('¿Descartar a María?');
+    expect(dialog.textContent).toContain('Se borra lo que escribiste y sus fotos.');
+    await userEvent.click(button(dialog, 'Descartar')!);
+    await waitFor(() => expect(args.unsaved!.onDiscard).toHaveBeenCalledWith('d1'));
+  },
+};
+
+/** Celular: deslizar la fila a la izquierda muestra «Descartar». */
+export const SinGuardarMovil: Story = {
+  name: 'Sin guardar · móvil',
+  globals: { platform: 'mobile' },
+  args: { unsaved: unsavedArgs(DRAFTS) },
+};
+
+/** Sin conexión: los sin guardar siguen ahí y se pueden continuar; «Nuevo cliente» apagado como siempre. */
+export const SinGuardarSinConexion: Story = {
+  name: 'Sin guardar · sin conexión',
+  args: { unsaved: unsavedArgs(DRAFTS), isOnline: false, banner: <Banner tone="offline" /> },
+};
+
 export const Matriz: Story = { parameters: { frames: 'matrix' } };
