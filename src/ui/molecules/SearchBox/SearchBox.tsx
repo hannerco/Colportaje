@@ -4,6 +4,7 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { copy } from '@/copy/es';
 import { Icon } from '../../icons';
 import { usePlatform } from '../../platform';
+import { initialSearchDraft, reconcileSearchDraft, typeInSearchDraft } from './search-draft';
 import styles from './SearchBox.module.css';
 
 export type SearchBoxProps = {
@@ -45,12 +46,15 @@ export function SearchBox({
 }: SearchBoxProps) {
   const platform = usePlatform();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [own, setOwn] = useState('');
-  const value = controlled ?? own;
+  // La caja muestra su propio borrador y no el `value` tal cual: si no, se pierden letras al escribir rápido (search-draft).
+  const [draft, setDraft] = useState(() => initialSearchDraft(controlled));
+  const reconciled = reconcileSearchDraft(draft, controlled);
+  if (reconciled !== draft) setDraft(reconciled);
+  const value = reconciled.draft;
   const showFilters = filters === 'show' || (filters === 'auto' && platform === 'mobile');
 
   const change = (next: string) => {
-    if (controlled === undefined) setOwn(next);
+    setDraft((state) => typeInSearchDraft(state, next));
     onValueChange?.(next);
   };
 
