@@ -513,3 +513,91 @@ REGLAS DE COPY (solo en esta pantalla): "Vendidos", "En inventario", "Total", "P
 "Precio público", "Copiar resumen", "con novedad", "perdido". Ningún texto insinúa que el líder
 asuma una pérdida.
 ```
+
+## Prompt — Nuevo cliente: una sola fecha de venta, corregir el libro y elegir por título (ronda 43)
+
+Pegar en un chat de diseño nuevo, en el mismo proyecto, con la skill `colportor-diseno`. Reglas: BR-COPY-06, BR-CUS-14, BR-CUS-17, BR-PAY-03, BR-GEN-16 y ADR-0055. **Pegar todo lo que sigue:**
+
+```
+Rediseña NUEVO CLIENTE y AGREGAR LIBRO de Colportor según la ronda 43, en CELULAR (390) y ESCRITORIO (1440),
+en CLARO, en el mismo lienzo y con el mismo sistema de diseño (tokens; sin tamaños ni colores literales).
+Antes de empezar, ponte al día con la skill colportor-diseno y lee en el proyecto BR-COPY-06, BR-CUS-14,
+BR-CUS-17, BR-PAY-03, BR-GEN-16 y ADR-0055 (ronda 43 del DECISION-LOG). Lee en el lienzo lo que ya está
+aceptado y parte de ahí: CrearV5 y CrearV5Movil (la ficha nueva), CrearV5Libro y CrearV5MovilLibro
+(Agregar libro), los tableros Crear-libro-*, CrearV5Abono / CrearV5MovilAbono (abonos a mano),
+Inventario-escritorio-4-agregar e Inventario-movil-4-agregar (el chip de fecha "Hoy ▾" del lote), y las
+piezas Lib-Chip, Lib-Campo, Lib-FilaLista, Lib-Portada, Lib-Isla, Lib-Aviso y Lib-Dialogo. Reutiliza esas
+piezas; no inventes un estilo nuevo. Al dueño le sobra texto: nada de explicaciones largas (ⓘ solo si hace
+falta). Dinero en COP sin decimales ($85.000), fechas dd/mm/aaaa. No inventes reglas.
+
+QUÉ CAMBIA Y POR QUÉ
+Hoy la ficha nueva pide tres fechas sueltas: la de venta de cada libro (dentro de Agregar libro), la de la
+cuota inicial y la de la factura. En la vida real son la misma: el día en que se vendió. Además, un libro ya
+agregado no se puede corregir sin quitarlo y volverlo a poner, y Agregar libro obliga a escoger entre
+ejemplares (#12, #15) que en la vida real son iguales.
+
+1) UNA SOLA "FECHA DE VENTA" EN LA FICHA NUEVA
+   - Un chip "Fecha de venta: Hoy ▾" (Hoy, Ayer, Anteayer u "Otra fecha…", nunca futura), el mismo chip
+     del lote de Agregar al inventario.
+   - De ella salen la fecha de todos los libros, la de la cuota inicial y la de la factura. Si cambia,
+     cambian todas.
+   - Se QUITAN: el campo "Fecha" de la cuota inicial, la fecha de cada libro dentro de Agregar libro y
+     la fecha de la factura en la ficha nueva (el N.º de factura y las fotos se quedan).
+   - Los abonos programados NO cambian: cada uno tiene su fecha, como en el diseño aceptado.
+
+2) CUOTA INICIAL, ACLARADA CON POCO TEXTO
+   La cuota inicial es SOLO el dinero que el cliente da en el momento de comprar. Si promete pagar más
+   tarde, aunque sea hoy, eso es un abono programado. Debajo de "Cuota inicial", una línea corta:
+   "Lo que te dio al comprar", y un ⓘ que al tocarlo diga: "Si te paga más tarde, ponlo como abono".
+
+3) CORREGIR UN LIBRO YA AGREGADO (ficha nueva)
+   - En la lista de libros de la ficha nueva, el PRECIO ACORDADO se cambia ahí mismo, con el mismo campo
+     de dinero que tiene Agregar libro (Crear-libro-*-editando / editado). Si cambia, el precio público
+     se ve tachado al lado, como ahora.
+   - Tocar el libro ya NO abre el ejemplar de Inventario mientras se crea el cliente.
+   - Quitar el libro sigue igual.
+
+4) AGREGAR LIBRO: SE ELIGE EL LIBRO, NO EL EJEMPLAR
+   - Un renglón POR TÍTULO: portada, nombre, "2 en físico" y el precio. Sin número de ejemplar ni fecha
+     de recibido. Busca por título. No se muestran agotados.
+   - El "+" agrega uno (la app toma sola el más antiguo). Si se toca otra vez, agrega otro del mismo
+     título; cuando no quedan, el renglón desaparece.
+   - En la ficha nueva, Agregar libro NO tiene fecha (usa la de la ficha).
+   - Con el cliente YA GUARDADO (vuelve a comprar), Agregar libro lleva arriba el chip "Fecha de venta:
+     Hoy ▾" para todo lo que se agrega esa vez. Dibújalo también.
+
+5) AVISO: VENDIDO ANTES DE RECIBIRLO (nunca bloquea)
+   Si la fecha de venta es anterior a la fecha en que se recibió ese libro, el renglón del libro muestra
+   un aviso pequeño: "Lo recibiste el 08/12, después de la venta". Se puede guardar igual.
+
+DATOS DE EJEMPLO (catálogo real): "Me casaría de nuevo contigo" (2 en físico, $85.000), "El lenguaje del
+amor" (1 en físico), "Familias felices, no perfectas" (3 en físico). Cliente: Juan Pérez, fecha de venta
+03/12/2026, hoy 08/12/2026, cuota inicial $20.000.
+
+ESTADOS (en cada propuesta, celular y escritorio): ficha nueva vacía; con 2 libros y la fecha en "Hoy";
+fecha cambiada a 03/12 (todo la sigue); cambiando el precio de un libro en la lista; el ⓘ de la cuota
+abierto; el aviso de "después de la venta"; Agregar libro por título (con uno ya agregado: "1 en físico"
+en vez de 2); Agregar libro con el cliente guardado (con el chip de fecha); sin conexión.
+
+PROPUESTAS: en la pestaña "Propuestas", una sección "Nuevo cliente · fecha única (08/12/2026)" con
+3 propuestas REALMENTE distintas (Prop-15 A, B y C). Varía sobre todo DÓNDE vive la fecha de venta:
+arriba de la ficha junto al nombre, como encabezado de la sección Libros, o en la barra de arriba junto a
+"Guardar cliente". Varía también cómo se edita el precio en la lista (campo siempre visible, o el precio
+como texto que al tocarlo se vuelve campo). Márcalas con su nombre, sin texto explicativo. No toques las
+pantallas reales hasta que yo elija.
+
+CUANDO YO DIGA QUE ACEPTO UNA PROPUESTA: pásala a las pantallas reales (CrearV5, CrearV5Movil,
+CrearV5Libro, CrearV5MovilLibro y los tableros de estado) y después dame, en un bloque de código listo
+para copiar, un PROMPT PARA CLAUDE CODE que diga:
+  - qué propuesta elegí y los cambios que te pedí después;
+  - el nombre exacto de cada archivo y tablero del lienzo que debe leer y comparar con capturas
+    (celular 390 y escritorio 1440);
+  - cada pieza nueva o cambiada (p. ej. el renglón por título, el campo de precio en la lista, el chip
+    de fecha en la ficha), con sus estados y textos exactos;
+  - lo que NO cambia y lo que queda fuera (tema oscuro, si no lo diseñaste);
+  - que se rige por la ronda 43 (ADR-0055) y que no invente reglas.
+
+REGLAS DE COPY: "Fecha de venta", "Cuota inicial", "Lo que te dio al comprar", "Si te paga más tarde,
+ponlo como abono", "Agregar libro", "en físico", "Lo recibiste el dd/mm, después de la venta".
+"Título" es el libro; "Ejemplar" es la unidad (no se muestra en Agregar libro).
+```

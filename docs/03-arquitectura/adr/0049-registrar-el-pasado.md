@@ -1,5 +1,5 @@
 # ADR-0049: Registrar el pasado (la app puede empezar a usarse a mitad de campaña)
-Estado: Aceptado · Fecha: 2026-11-16 · Reemplaza parte de ADR-0045, ADR-0047 y ADR-0033 (solo la parte de «no anterior a hoy»)
+Estado: Aceptado (ADR-0055, ronda 43, cambia la parte de «no anterior al recibido»: ahora solo avisa) · Fecha: 2026-11-16 · Reemplaza parte de ADR-0045, ADR-0047 y ADR-0033 (solo la parte de «no anterior a hoy»)
 
 ## Contexto
 El plazo de 14 días no alcanzó: los colportores van a empezar a usar la app **con la campaña ya iniciada** (ronda 30). Un colportor que lleva dos semanas vendiendo debe poder cargar lo que ya pasó con la **fecha real** de cada cosa: cuándo vendió cada libro, cuándo le pagaron y qué cuotas ya estaban vencidas. La revisión de los docs mostró que casi todo ya aceptaba fechas pasadas (fecha de recibido, cobros, cuota inicial extra, Abibono, minibooks), pero tres reglas lo impedían:
