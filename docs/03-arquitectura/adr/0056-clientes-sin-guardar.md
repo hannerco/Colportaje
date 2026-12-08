@@ -1,12 +1,12 @@
-# ADR-0055: Clientes sin guardar: lo que se escribe en Nuevo cliente nunca se pierde
+# ADR-0056: Clientes sin guardar: lo que se escribe en Nuevo cliente nunca se pierde
 
-**Estado:** Aceptado en reglas (2026-12-08, ronda 43); falta el diseño (FC-21) y programarlo · **Cambia:** ADR-0051 (lo que vive solo en el teléfono y «al salir no queda nada») y BR-CUS-14
+**Estado:** Aceptado en reglas (2026-12-08, ronda 44); falta el diseño (FC-21) y programarlo · **Cambia:** ADR-0051 (lo que vive solo en el teléfono y «al salir no queda nada») y BR-CUS-14
 
 ## Contexto
 Desde ADR-0051, todo lo que se escribe en «Nuevo cliente» vive solo en la memoria de la pantalla hasta pulsar «Guardar cliente». Quejas repetidas del campo:
 1. Cerraban la app mientras creaban el cliente y, al abrirla, se había borrado.
 2. Tocaban «atrás» sin querer y perdían todo.
-3. «Guardar cliente» no respondía y, al salir y volver a entrar para reintentar, el cliente se había perdido (la causa, la entrada vencida, se arregló aparte: DECISION-LOG ronda 43 (1)).
+3. «Guardar cliente» no respondía y, al salir y volver a entrar para reintentar, el cliente se había perdido (la causa, la entrada vencida, se arregló aparte: DECISION-LOG ronda 44 (1)).
 
 Revisado en el código (2026-12-08):
 - La flecha de la pantalla y el menú preguntan «¿Salir sin guardar?», pero el **«atrás» de Android** (botón o gesto) sale sin preguntar.
@@ -40,4 +40,4 @@ Preguntar al salir no cubre los dos últimos casos: no hay a quién preguntarle.
 - Hay que atrapar el «atrás» de Android en Nuevo cliente para que salga guardando y no en blanco.
 
 ## Referencias
-ADR-0051, ADR-0054, BR-CUS-14, BR-CUS-18 · DECISION-LOG ronda 43
+ADR-0051, ADR-0054, BR-CUS-14, BR-CUS-18 · DECISION-LOG ronda 44

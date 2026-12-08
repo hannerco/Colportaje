@@ -1,6 +1,6 @@
 # ADR-0051: El cliente nuevo solo existe al guardarlo
 
-**Estado:** Aceptado (2026-11-22, ronda 35, issue #57); el §3 (cómo se suben las fotos) lo cambia ADR-0054; que todo viva solo en el teléfono y que al salir no quede nada lo cambia ADR-0055 (clientes sin guardar) · **Reemplaza:** ADR-0038 («ficha viva») en lo que toca a crear un cliente · **Cambia:** BR-CUS-14
+**Estado:** Aceptado (2026-11-22, ronda 35, issue #57); el §3 (cómo se suben las fotos) lo cambia ADR-0054; que todo viva solo en el teléfono y que al salir no quede nada lo cambia ADR-0056 (clientes sin guardar) · **Reemplaza:** ADR-0038 («ficha viva») en lo que toca a crear un cliente · **Cambia:** BR-CUS-14
 
 ## Contexto
 Desde ADR-0038, Nuevo cliente era una **ficha viva**. El cliente existía apenas tenía nombre y cada dato se guardaba solo un momento después. Lo mismo pasaba con cada libro: se vendía al tocarlo y volvía a físico al quitarlo. Por eso, elegir y quitar un libro durante la creación dejaba rastro en el historial del ejemplar, y «Descartar» tenía que deshacer en la base todo lo creado.
