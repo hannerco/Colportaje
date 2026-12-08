@@ -178,7 +178,13 @@ describe('descartar un cliente recién creado contra Supabase local (HU-CLI-03)'
         for each row execute function public.test_fail_discard();`);
     try {
       const before = await snapshot();
-      await expect(discardNewCustomer(deps(), customerId)).rejects.toThrow(/SIMULATED/);
+      // 2026-12-08: un error inesperado ya no se lanza (un diálogo lo atrapaba sin avisar); vuelve como UNEXPECTED.
+      const result = await discardNewCustomer(deps(), customerId);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error.code).toBe('UNEXPECTED');
+        expect(result.error.details?.message).toMatch(/SIMULATED/);
+      }
       expect(await snapshot()).toEqual(before);
     } finally {
       await pool.query(`drop trigger test_fail_discard on public.customer;

@@ -22,7 +22,7 @@ Toda la lógica que no es UI ni componente visible, en las capas de `03-arquitec
 ## 3. Contrato con el front
 - Cada HU lista sus **lecturas** y **acciones** con nombre, entradas, salida y errores. Los nombres de la HU son el contrato: no se cambian sin actualizar la HU.
 - Toda acción devuelve `Result<T, AppError>`; nunca lanza excepciones por un fallo de negocio esperado.
-- `AppError = { code, retryable, details? }`. Códigos comunes: `OFFLINE`, `NETWORK_ERROR` (reintentable), `SESSION_EXPIRED`, `NOT_FOUND`, `FORBIDDEN`, `VALIDATION` (con `details.field`), `CONFLICT` (el dato cambió mientras tanto). Cada HU añade los suyos en `SCREAMING_SNAKE_CASE`. El front traduce el código a texto en español.
+- `AppError = { code, retryable, details? }`. Códigos comunes: `OFFLINE`, `NETWORK_ERROR` (reintentable), `SESSION_EXPIRED`, `NOT_FOUND`, `FORBIDDEN`, `VALIDATION` (con `details.field`), `CONFLICT` (el dato cambió mientras tanto), `TIMEOUT` (reintentable, 2026-11-25) y `UNEXPECTED` (2026-12-08: lo que se lanzó sin esperarse; `runMutation` lo devuelve con `details.message` en vez de relanzarlo, para que siempre haya aviso). Ninguna petición de datos sale como anónimo: sin sesión se renueva antes y, si no se puede, es `NETWORK_ERROR` (sin señal) o `SESSION_EXPIRED`. Cada HU añade los suyos en `SCREAMING_SNAKE_CASE`. El front traduce el código a texto en español.
 - Tras una acción exitosa, el hook **invalida** las lecturas afectadas (p. ej. cobrar invalida ficha, lista de clientes y Dinero).
 
 ## 4. Seguridad y datos

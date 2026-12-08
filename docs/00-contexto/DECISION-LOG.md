@@ -685,6 +685,12 @@ El dueño revisó la primera propuesta del lienzo (columnas «Vendidos · En inv
 | 7 | Aviso arriba y datos de ejemplo | Aviso «N libros con novedad» con **Ver**: **"sí"**. Datos con un perdido y una novedad: **"ok"**. Portadas reales: **"Correcto"**. [D] |
 | 8 | Mensaje para el líder | **"Al líder no le interesa el total, solo los vendidos y en inventario. a él sí le podemos poner 'En inventario'"**; las dos cifras de dinero sí van. [D] BR-GOAL-05 |
 
+## Ronda 43 — «Guardar cliente» que no respondía y el cliente a medias que se perdía (2026-12-08)
+
+| # | Tema | Resultado |
+|---|---|---|
+| 1 | «Guardar cliente» carga y se apaga sin decir nada | **"le doy en guardar cliente, aparece el loguito de carga y desaparece, como si nunca le hubiera echo click … ni siquiera le dice absolutamente nada al usuario"**; pasa de repente y luego vuelve a funcionar. Causa (comprobada contra Supabase local y en supabase-js 2.119): la entrada dura 1 hora y su renovación se pausa con la app en segundo plano (pantalla bloqueada, cámara); si al volver la renovación falla, supabase-js manda el guardado **como anónimo** y la base responde 401 (`42501 permission denied for function save_new_customer`; con la llave vencida, `PGRST303 JWT expired`). El adaptador lanzaba ese error, `runMutation` lo relanzaba y el Diálogo de confirmación lo atrapaba sin avisar (ni se registraba). El arreglo de la ronda 38 (14) atacaba otra causa (la barra de gestos). [D] (1) Ninguna petición de datos sale sin sesión (`createSessionAwareFetch`): se renueva la entrada antes de enviarla y, si la base rechaza la llave, se renueva una vez y se reenvía (no duplica: toda acción es idempotente). Sin señal para renovar → `NETWORK_ERROR` («No se pudo conectar. Vuelve a intentarlo.», todo sigue escrito); sin sesión → `SESSION_EXPIRED`. (2) `PGRST301/302/303` se traducen a `SESSION_EXPIRED`. (3) `runMutation` ya no relanza lo inesperado: lo devuelve como `UNEXPECTED` con aviso, código y referencia, y queda en los registros de Vercel con su mensaje técnico. Para medirlo en producción: Supabase › Logs › API, `rpc/save_new_customer` con estado 401 |
+
 ---
 
 ## Decisiones derivadas (consecuencias lógicas de las respuestas, no preguntadas aparte)

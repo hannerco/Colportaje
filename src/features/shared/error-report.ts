@@ -20,6 +20,17 @@ const codeOf = (error: unknown): string => {
   return 'UNEXPECTED';
 };
 
+/** El mensaje técnico (sin datos de clientes): el de un `Error` o el que `runMutation` guarda en un `UNEXPECTED`. */
+const messageOf = (error: unknown): string | undefined => {
+  if (error instanceof Error && !(error instanceof AppFailure)) return error.message.slice(0, 300);
+  const appError = error instanceof AppFailure ? error.error : error;
+  const details =
+    typeof appError === 'object' && appError !== null && 'details' in appError ? appError.details : undefined;
+  const message =
+    typeof details === 'object' && details !== null && 'message' in details ? details.message : undefined;
+  return typeof message === 'string' ? message.slice(0, 300) : undefined;
+};
+
 /** Referencia corta y legible (sin 0/O ni 1/I) para que el colportor la dicte: «K7Q2». */
 const newRef = (): string => {
   const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -40,7 +51,7 @@ export function reportError(error: unknown, where?: string): { code: string; ref
       ref,
       code,
       where: where ?? window.location.pathname,
-      message: error instanceof Error ? error.message.slice(0, 300) : undefined,
+      message: messageOf(error),
       online: navigator.onLine,
       at: new Date().toISOString(),
     });

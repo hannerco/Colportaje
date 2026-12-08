@@ -46,12 +46,20 @@ describe('runMutation (HU-BASE-06)', () => {
     }
   });
 
-  it('un error inesperado que no es de red se relanza', async () => {
-    await expect(
-      runMutation(fakeConnectivity(true), async () => {
-        throw new Error('bug');
+  it('un error inesperado que no es de red se devuelve como UNEXPECTED, nunca se relanza', async () => {
+    // 2026-12-08: ya no se relanza (un diálogo lo atrapaba sin avisar); vuelve como UNEXPECTED con su mensaje.
+    expect(
+      await runMutation(fakeConnectivity(true), async () => {
+        throw new Error('Error inesperado de la base de datos (42501): permission denied');
       }),
-    ).rejects.toThrow('bug');
+    ).toEqual({
+      ok: false,
+      error: {
+        code: 'UNEXPECTED',
+        retryable: false,
+        details: { message: 'Error inesperado de la base de datos (42501): permission denied' },
+      },
+    });
   });
 
   it('clasifica como fallo de red los errores típicos de fetch en navegadores y Node', () => {
