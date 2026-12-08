@@ -601,3 +601,85 @@ REGLAS DE COPY: "Fecha de venta", "Cuota inicial", "Lo que te dio al comprar", "
 ponlo como abono", "Agregar libro", "en físico", "Lo recibiste el dd/mm, después de la venta".
 "Título" es el libro; "Ejemplar" es la unidad (no se muestra en Agregar libro).
 ```
+
+## Prompt — Clientes sin guardar (ronda 44)
+
+Pegar en un chat de diseño nuevo, en el mismo proyecto, con la skill `colportor-diseno`. Reglas: BR-CUS-14, BR-CUS-18, ADR-0056 y FC-21. **Pegar todo lo que sigue:**
+
+```
+Diseña CLIENTES SIN GUARDAR en Colportor según la ronda 44, en CELULAR (390) y ESCRITORIO (1440), en CLARO,
+en el mismo lienzo y con el mismo sistema de diseño (tokens; sin tamaños ni colores literales).
+Antes de empezar, ponte al día con la skill colportor-diseno y lee en el proyecto BR-CUS-14, BR-CUS-18,
+ADR-0056 y la ronda 44 del DECISION-LOG (FC-21 en 04-diseno/pendientes/FALTA-CLIENTES.md). Lee en el lienzo
+lo que ya está aceptado y parte de ahí: la lista de Clientes (celular y escritorio, con sus pestañas Todos /
+Deudores / Saldados / Archivados y la búsqueda), CrearV5 y CrearV5Movil (la ficha nueva; si ya acepté la
+propuesta de la ronda 43, "fecha única", parte de esa versión), los botones de "Nuevo cliente" (sus 4
+ubicaciones, ronda 16), los Abibonos en BORRADOR de Dinero (DineroEscritorio, AbibonoPanel, AbibonoMovil:
+cómo se marca ahí un borrador) y las piezas Lib-FilaLista, Lib-Dialogo, Lib-Aviso, Lib-Isla y Lib-Chip.
+Reutiliza esas piezas; no inventes un estilo nuevo. Un borrador debe verse igual en toda la app: si el
+borrador del Abibono ya tiene una marca, úsala o propón cómo unificarlas. Al dueño le sobra texto: nada de
+explicaciones largas. Dinero en COP sin decimales ($85.000), fechas dd/mm/aaaa. No inventes reglas.
+
+QUÉ CAMBIA Y POR QUÉ
+Hoy, lo que se escribe en Nuevo cliente vive solo en la pantalla: si el colportor toca "atrás", cierra la
+app o Android la cierra al abrir la cámara, pierde todo. Desde ahora se guarda solo, a cada cambio, como
+CLIENTE SIN GUARDAR (en el teléfono y en la nube). No es un cliente todavía: no cuenta en nada hasta tocar
+"Guardar cliente".
+
+1) EN LA LISTA DE CLIENTES
+   - Los clientes sin guardar van ARRIBA de la lista, en la vista Todos (no son deudores ni saldados) y al
+     buscar su nombre. Pueden ser varios.
+   - Se marcan como borrador: el dueño pidió "un ícono o rayitas". Propón cómo (p. ej. borde punteado,
+     fondo rayado, ícono de lápiz), que se distinga de un cliente de verdad sin gritar.
+   - Cada uno muestra: su nombre (o "Sin nombre" si aún no lo tiene), "Sin guardar", cuándo se editó por
+     última vez ("hace 10 min", "ayer") y lo que lleva (p. ej. "2 libros · $170.000"), y la acción
+     "Continuar". En escritorio, como fila de la tabla o como bloque arriba de la tabla: propón.
+   - NO suman en el conteo ("Clientes 48" y "Todos 48" no cambian), sus libros siguen En físico y su
+     cuota inicial no aparece en Dinero.
+
+2) AL TOCAR "NUEVO CLIENTE" CON UNO SIN GUARDAR (desde cualquiera de sus ubicaciones)
+   - Pregunta: "Tienes a María sin guardar". Botón principal: "Continuar con María".
+   - Una forma DISCRETA de crear otro: "Crear otro cliente" (que no sea evidente; p. ej. un enlace
+     terciario). Al tocarla, pregunta otra vez: "¿Dejar a María sin guardar y crear otro cliente?",
+     con "Crear otro cliente" y "Volver". Si confirma, María sigue arriba en Clientes y se abre uno en
+     blanco.
+   - Si hay 2 o más sin guardar, "Continuar" va con el editado más reciente; propón cómo se ven los demás.
+
+3) DENTRO DEL CLIENTE SIN GUARDAR (la ficha nueva, CrearV5 / CrearV5Movil)
+   - Una señal discreta de que se guarda solo, con sus estados: guardando, guardado y "sin señal:
+     guardado en este teléfono" (sube a la nube al volver la señal).
+   - Salir por la flecha, el menú o el "atrás" del celular NO pregunta: sale y un aviso corto dice
+     "María quedó sin guardar".
+   - "Descartar" sigue en la cabecera y pregunta: "¿Descartar a María?" / "Se borra lo que escribiste y
+     sus fotos." con "Descartar" (peligro) y "Seguir editando".
+   - "Guardar cliente" no cambia.
+
+DATOS DE EJEMPLO (catálogo real): María Gómez, sin guardar, editada hace 10 min, con "Me casaría de nuevo
+contigo" ($85.000) y "El lenguaje del amor" ($85.000), cuota inicial $50.000. Otro sin guardar sin nombre,
+solo con el teléfono 310 555 0123, editado ayer. Clientes guardados de siempre debajo. Hoy 08/12/2026.
+
+ESTADOS (en cada propuesta, celular y escritorio): lista con 1 cliente sin guardar; con 2 (uno sin
+nombre); búsqueda "mar" que lo encuentra; la pregunta al tocar "Nuevo cliente"; la segunda confirmación;
+la ficha guardándose, guardada y sin señal; el aviso al salir; el diálogo de Descartar; sin conexión.
+
+PROPUESTAS: en la pestaña "Propuestas", una sección "Clientes sin guardar (08/12/2026)" con 3 propuestas
+REALMENTE distintas (Prop-16 A, B y C). Varía sobre todo CÓMO se marca el borrador en la lista y DÓNDE vive
+(filas arriba de la lista o un bloque aparte), y cómo se ve la pregunta de "Nuevo cliente" (diálogo u hoja
+inferior). Márcalas con su nombre, sin texto explicativo. No toques las pantallas reales hasta que yo elija.
+
+CUANDO YO DIGA QUE ACEPTO UNA PROPUESTA: pásala a las pantallas reales (la lista de Clientes en celular y
+escritorio, CrearV5, CrearV5Movil y los tableros de estado) y después dame, en un bloque de código listo
+para copiar, un PROMPT PARA CLAUDE CODE que diga:
+  - qué propuesta elegí y los cambios que te pedí después;
+  - el nombre exacto de cada archivo y tablero del lienzo que debe leer y comparar con capturas
+    (celular 390 y escritorio 1440);
+  - cada pieza nueva o cambiada (la fila "sin guardar", la pregunta de "Nuevo cliente", la señal de
+    guardado), con sus estados y textos exactos;
+  - lo que NO cambia y lo que queda fuera (tema oscuro, si no lo diseñaste);
+  - que se rige por la ronda 44 (ADR-0056, BR-CUS-18) y que no invente reglas.
+
+REGLAS DE COPY: "Sin guardar", "Continuar", "Tienes a María sin guardar", "Continuar con María",
+"Crear otro cliente", "¿Dejar a María sin guardar y crear otro cliente?", "Volver", "María quedó sin
+guardar", "¿Descartar a María?", "Se borra lo que escribiste y sus fotos.", "Seguir editando",
+"Sin nombre", "Guardar cliente".
+```

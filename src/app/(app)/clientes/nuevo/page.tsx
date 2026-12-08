@@ -178,7 +178,12 @@ function NewCustomerRoute() {
       throw new Error(result.error.code);
     }
     saved.current = true;
-    if (location) await rememberLastChosenPoint({ lat: location.latitude, lng: location.longitude });
+    // 2026-12-08: el cliente ya quedó guardado; recordar el punto del mapa es un extra y nunca debe dejar el diálogo
+    // abierto (si fallara, «Guardar cliente» parecería no responder).
+    if (location)
+      await rememberLastChosenPoint({ lat: location.latitude, lng: location.longitude }).catch(
+        () => undefined,
+      );
     toast.show({ message: copy.customers.create.saved, tone: 'success' });
     router.push(ROUTES.customer(id));
     // Sin esperar: el cliente ya quedó guardado y nada debe dejar «Guardar cliente» cargando. La bandeja vive fuera de

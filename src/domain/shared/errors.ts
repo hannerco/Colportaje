@@ -19,6 +19,11 @@ export const COMMON_ERROR_CODES = {
   CONFLICT: 'CONFLICT',
   /** 2026-11-25: la acción no respondió a tiempo (señal muy lenta o la app trabada); se puede reintentar. */
   TIMEOUT: 'TIMEOUT',
+  /**
+   * 2026-12-08: la acción falló por algo que no se esperaba (p. ej. un error de la base sin traducir). `runMutation` lo
+   * devuelve en vez de lanzarlo, para que siempre se avise y nunca se pierda en silencio.
+   */
+  UNEXPECTED: 'UNEXPECTED',
 } as const;
 
 export type CommonErrorCode = (typeof COMMON_ERROR_CODES)[keyof typeof COMMON_ERROR_CODES];

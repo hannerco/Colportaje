@@ -31,6 +31,16 @@ describe('reporte de errores (#104)', () => {
     expect(Object.keys(body).sort()).toEqual(['at', 'code', 'online', 'ref', 'where']);
   });
 
+  it('2026-12-08: de un UNEXPECTED de runMutation se registra el mensaje técnico', async () => {
+    const sendBeacon = stubBrowser();
+    reportError(appError('UNEXPECTED', { message: 'Error inesperado de la base de datos (42501)' }));
+    const body = JSON.parse(await (sendBeacon.mock.calls[0] as unknown as [string, Blob])[1].text());
+    expect(body).toMatchObject({
+      code: 'UNEXPECTED',
+      message: 'Error inesperado de la base de datos (42501)',
+    });
+  });
+
   it('un error cualquiera (no del back) se registra como UNEXPECTED', () => {
     stubBrowser();
     expect(reportError(new Error('x')).code).toBe('UNEXPECTED');

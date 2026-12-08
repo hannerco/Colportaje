@@ -1615,6 +1615,7 @@ export const copy = {
       OFFLINE: 'Sin conexión: puedes consultar, pero no registrar.',
       NETWORK_ERROR: 'No se pudo conectar. Vuelve a intentarlo.',
       TIMEOUT: 'La conexión está tardando demasiado. Revisa la señal y vuelve a intentarlo.',
+      UNEXPECTED: 'Algo salió mal: no se hizo el cambio. Vuelve a intentarlo.',
       SESSION_EXPIRED: 'Tu sesión venció. Vuelve a entrar.',
       NOT_FOUND: 'Ya no existe. Puede que se haya borrado.',
       FORBIDDEN: 'No tienes permiso para hacer esto.',

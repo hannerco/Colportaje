@@ -15,7 +15,9 @@ export const isNetworkFailure = (error: unknown): boolean =>
  *   no duplica nada porque cada acción es idempotente (R4, AF-91);
  * - 2026-11-25: si no responde en `network.actionTimeoutSeconds`, devuelve `TIMEOUT` reintentable: el botón deja de
  *   cargar y se avisa, en vez de quedarse esperando para siempre (lo que pasaba en la app instalada de un Android).
- * Otros errores inesperados se relanzan.
+ * - 2026-12-08: cualquier otro error que se lance (inesperado) se devuelve como `UNEXPECTED`, con su mensaje en
+ *   `details.message` para el registro. Antes se relanzaba y un diálogo que espera la acción lo atrapaba sin avisar:
+ *   «Guardar cliente» cargaba, se apagaba y no decía nada.
  */
 export async function runMutation<T>(
   connectivity: Connectivity,
@@ -31,7 +33,11 @@ export async function runMutation<T>(
     return await Promise.race([fn(), timeout]);
   } catch (error) {
     if (isNetworkFailure(error)) return err(appError(COMMON_ERROR_CODES.NETWORK_ERROR));
-    throw error;
+    return err(
+      appError(COMMON_ERROR_CODES.UNEXPECTED, {
+        message: (error instanceof Error ? error.message : String(error)).slice(0, 300),
+      }),
+    );
   } finally {
     clearTimeout(timer);
   }

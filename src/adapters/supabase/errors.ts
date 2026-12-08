@@ -30,11 +30,19 @@ export const isMissingSessionError = (error: unknown): boolean =>
   isAuthError(error) && error.name === 'AuthSessionMissingError';
 
 /**
- * Error de PostgREST: sin código es un fallo de red (la petición no llegó); con código es un error
- * inesperado del servidor (permisos, esquema…), que se lanza para que no pase desapercibido.
+ * Códigos de PostgREST de una llave rechazada: inválida (`PGRST301`), sin sesión (`PGRST302`, también el que da
+ * `createSessionAwareFetch` sin enviar nada) o vencida (`PGRST303`). Solo llegan si renovar la entrada no bastó.
+ */
+const SESSION_CODES: ReadonlySet<string> = new Set(['PGRST301', 'PGRST302', 'PGRST303']);
+
+/**
+ * Error de PostgREST: sin código es un fallo de red (la petición no llegó); una llave rechazada es `SESSION_EXPIRED`
+ * (2026-12-08); con otro código es un error inesperado del servidor (permisos, esquema…), que se lanza y `runMutation`
+ * devuelve como `UNEXPECTED` con aviso, para que no pase desapercibido.
  */
 export const mapPostgrestError = (error: PostgrestError): AppError => {
   if (!error.code) return appError(COMMON_ERROR_CODES.NETWORK_ERROR);
+  if (SESSION_CODES.has(error.code)) return appError(COMMON_ERROR_CODES.SESSION_EXPIRED);
   throw new Error(`Error inesperado de la base de datos (${error.code}): ${error.message}`);
 };
 
@@ -62,7 +70,8 @@ type StorageErrorLike = { message: string; status?: number | undefined; statusCo
 export const mapStorageError = (error: StorageErrorLike): AppError => {
   const code = Number(error.statusCode ?? error.status);
   if (!Number.isFinite(code) || code === 0 || code >= 500) return appError(COMMON_ERROR_CODES.NETWORK_ERROR);
-  if (code === 401 || code === 403) return appError(COMMON_ERROR_CODES.FORBIDDEN);
+  if (code === 401) return appError(COMMON_ERROR_CODES.SESSION_EXPIRED);
+  if (code === 403) return appError(COMMON_ERROR_CODES.FORBIDDEN);
   if (code === 404) return appError(COMMON_ERROR_CODES.NOT_FOUND);
   if (code === 413 || code === 415)
     return appError(COMMON_ERROR_CODES.VALIDATION, { field: 'file', status: code });

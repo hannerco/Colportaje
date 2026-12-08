@@ -49,3 +49,6 @@ export const clientWithFetch = (accessToken: string, customFetch: typeof fetch):
     ...noPersistence,
     global: { fetch: customFetch, headers: { Authorization: `Bearer ${accessToken}` } },
   });
+
+/** La URL y la clave anónima locales (para armar peticiones a mano). */
+export const localApi = () => ({ url: localStatus().API_URL, anonKey: localStatus().ANON_KEY });
