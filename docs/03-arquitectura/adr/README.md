@@ -50,7 +50,7 @@ Un ADR por decisión relevante. Formato: contexto → decisión → alternativas
 | 0041 | Alcance del back de Clientes, Inventario y Dinero, y reglas de extensibilidad | Aceptado |
 | 0042 | La factura como entidad propia, siempre con foto | Aceptado |
 | 0043 | Inventario según el diseño: agregar por lote, sin favoritos, devolver por unidad y deshacer | Aceptado |
-| 0044 | "Agregar libro" en la ficha lista cada ejemplar en físico | Aceptado |
+| 0044 | "Agregar libro" en la ficha lista cada ejemplar en físico | Reemplazado por ADR-0055 (ronda 43) |
 | 0045 | Plan de abonos: días de pago, corregir frente a prorrogar y cliente existente | Reemplazado por ADR-0052 (ronda 38) |
 | 0046 | Dinero según la exploración elegida: tarjeta única, Dinero total y cancelados aparte | Aceptado |
 | 0047 | Fechas del plan sin separación mínima y sin arrastre | Reemplazado por ADR-0052 (ronda 38) |
@@ -61,6 +61,7 @@ Un ADR por decisión relevante. Formato: contexto → decisión → alternativas
 | 0052 | Abonos a mano, sin plan automático; nada obliga, todo es aviso | Aceptado (reemplaza ADR-0039 y, en lo que obliga, ADR-0033 y ADR-0045) |
 | 0053 | Hacer inventario simplificado: tres columnas, precio colportor y precio público, y el perdido cuenta como vendido | Aceptado (reemplaza en parte ADR-0015 y ADR-0028) |
 | 0054 | Bandeja de fotos: ninguna foto se pierde sin que la persona lo decida | Aceptado (cambia ADR-0051 §3) |
+| 0055 | Una sola fecha de venta al crear el cliente y elegir el libro, no el ejemplar | Aceptado (reemplaza ADR-0044; cambia ADR-0049) |
 | 0056 | Clientes sin guardar: lo que se escribe en Nuevo cliente nunca se pierde | Aceptado en reglas; falta diseño (FC-21) (cambia ADR-0051 y BR-CUS-14) |
 
 ## Plantilla

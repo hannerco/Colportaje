@@ -685,6 +685,21 @@ El dueño revisó la primera propuesta del lienzo (columnas «Vendidos · En inv
 | 7 | Aviso arriba y datos de ejemplo | Aviso «N libros con novedad» con **Ver**: **"sí"**. Datos con un perdido y una novedad: **"ok"**. Portadas reales: **"Correcto"**. [D] |
 | 8 | Mensaje para el líder | **"Al líder no le interesa el total, solo los vendidos y en inventario. a él sí le podemos poner 'En inventario'"**; las dos cifras de dinero sí van. [D] BR-GOAL-05 |
 
+## Ronda 43 — Una sola fecha de venta, corregir el libro agregado y elegir el libro, no el ejemplar (2026-12-08)
+
+El dueño planteó tres molestias al crear clientes. ADR-0055. Se diseña en el lienzo antes de programar.
+
+| # | Tema | Resultado |
+|---|---|---|
+| 1 | Tres fechas al crear un cliente | **"Hay 3 fechas cuando uno agrega un cliente, y ni siquiera están unidas. Debería haber una única fecha que se una con todo"**. [D] La ficha nueva tiene **una sola «Fecha de venta»**; de ella salen los libros, la cuota inicial, la factura y «Cliente desde». En la base cada una sigue con su fecha (la recompra trae otra venta). Con el cliente guardado, «Agregar libro» lleva una fecha para todo el grupo. BR-CUS-14, BR-COPY-06 |
+| 2 | Qué es la cuota inicial | **"La cuota inicial es exclusivamente el dinero que te da el cliente en el mismo momento de comprar el libro. Si el cliente te dice que te consigna hoy a las tres de la tarde, eso no es cuota inicial, porque necesito recordarle al cliente, entonces ahí pondría 0 de cuota inicial, y el primer abono programado para hoy"**; aclararlo **"sin tanto texto porque actualmente hay demasiado texto"**. [D] Sin campo de fecha propio; una línea corta y un ⓘ. BR-PAY-03 |
+| 3 | Fecha de la factura | **"Debería ser la fecha en la que se vendió, es decir, en la que creé la factura, que debería ser la misma fecha en la que vendí el libro. Ahí es cuando nos damos cuenta que es redundante"**. [D] Al crear el cliente, la factura toma la fecha de venta. BR-CUS-17 |
+| 4 | Corregir un libro ya agregado | **"Si yo quiero hacer una corrección de precio o fecha, la hago mientras estoy agregando los libros. Pero una vez están agregados, ya no puedo corregir nada, sino que tengo que eliminar el libro de agregados y ponerlo otra vez"**. De sus dos opciones (corregir en la lista o entrar al libro) pidió ver qué hacen otras apps; las de venta corrigen cada renglón ahí mismo. **"vale"**. [D] En la ficha nueva el precio se cambia en la misma lista; tocar el libro no abre Inventario mientras se crea. BR-CUS-14 |
+| 5 | Qué ejemplar se vende | **"No, el libro físico ni siquiera se entera"** del número; lo único es que **"siempre abrimos uno y le intentamos vender ese que está abierto… creo que la aplicación es agnóstica a eso"**. [D] «Agregar libro» muestra un renglón por título y toma el ejemplar de recibido más antiguo. Reemplaza ADR-0044. BR-COPY-06 |
+| 6 | Vender antes del recibido | **"Quitar restricción de que no puedo vender un libro antes de que me lo entreguen"**. [D] Se permite con aviso, también al cambiar el recibido. Cambia ADR-0049. BR-GEN-16, BR-COPY-04 |
+| 7 | «Hoy» en Por cobrar | **"Sería bueno que en la parte de por cobrar, la fecha del día actual no se muestre dd/mm/aaaa sino que diga algo como «Hoy»"**. [D] Solo «Hoy» (no «Ayer» ni «Mañana»). BR-DEP-11 |
+| 8 | Cómo seguir | **"Quiero verlo en el lienzo primero"**; cuando acepte el diseño, el chat de diseño le entrega un prompt para programarlo. [D] Prompt en `04-diseno/PROMPT-CLAUDE-DESIGN.md` (ronda 43) |
+
 ## Ronda 44 — «Guardar cliente» que no respondía y clientes sin guardar (2026-12-08)
 
 | # | Tema | Resultado |

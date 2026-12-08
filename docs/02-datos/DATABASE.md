@@ -149,7 +149,7 @@ create table copy (
   agreed_price integer check (agreed_price >= 0),
   public_price_snapshot integer,
   colportor_price_snapshot integer not null,
-  received_at date not null default (now() at time zone 'America/Bogota')::date,  -- editable (BR-COPY-04); validar <= hoy y <= sold_at en dominio/trigger
+  received_at date not null default (now() at time zone 'America/Bogota')::date,  -- editable (BR-COPY-04); validar <= hoy en dominio/trigger (puede ser > sold_at con aviso, ADR-0055)
   sold_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -283,7 +283,7 @@ Triggers `set_updated_at` en todas las tablas con `updated_at`. Triggers/funcion
 - `reopen_leader_deposit(id, reason)` (HU-DIN-07): exige motivo (`REASON_REQUIRED`) y que esté confirmado (`DEPOSIT_NOT_CONFIRMED`); devuelve el Abibono a `draft` conservando su número y los abonos a `collected` (siguen vinculados), y registra `leader_deposit_event reopened` con el motivo + un `payment_event reopened` por abono.
 - `return_copy(id, reason)`: aplica BR-COPY-09 (conserva `received_at`) y registra el evento; el recorte de abonos programados lo confirma el usuario con `resolve_schedule_excess(customer_id, plan)` (cancela/reduce y registra `payment_event`).
 - `return_copies_to_leader(ids[], note)` y su deshacer.
-- Validar en trigger: `copy.received_at <= hoy` y `<= sold_at::date`; `payment.paid_at <= hoy`; `minibook_sale.amount <= saldo a favor` cuando `payment_source = 'client_credit'`.
+- Validar en trigger: `copy.received_at <= hoy` (ya no `<= sold_at::date`, ADR-0055); `payment.paid_at <= hoy`; `minibook_sale.amount <= saldo a favor` cuando `payment_source = 'client_credit'`.
 - Filtrar en toda consulta de listas: `deleted_at is null` y (para clientes) `archived_at is null` salvo la vista Archivados.
 - Vender minibooks: función `record_minibook_sale(...)` que consume stock FIFO y valida disponibilidad.
 - `add_copies(p_batch_id, p_received_at, p_lines jsonb)` (HU-INV-02): crea todo el lote de "Agregar al inventario" en una sola transacción (todo o nada), asignando números (BR-COPY-02).

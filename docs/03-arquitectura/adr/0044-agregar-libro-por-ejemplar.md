@@ -1,5 +1,5 @@
 # ADR-0044: "Agregar libro" en la ficha lista cada ejemplar en físico
-Estado: Aceptado · Fecha: 2026-11-08 · Reemplaza la forma de elegir de la ronda 20 (#8) y amplía ADR-0026
+Estado: **Reemplazado por ADR-0055** (ronda 43, 2026-12-08: se elige el libro y se toma el ejemplar más antiguo) · Fecha: 2026-11-08 · Reemplaza la forma de elegir de la ronda 20 (#8) y amplía ADR-0026
 
 ## Contexto
 La ronda 20 definió que tocar un título asignaba el ejemplar más antiguo, que se podía expandir para elegir por número y que los agotados salían atenuados. El diseño aprobado lista cada ejemplar en físico con su "+", busca por libro o número y asigna al instante (ronda 26).
