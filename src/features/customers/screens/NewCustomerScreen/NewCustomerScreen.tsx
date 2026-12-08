@@ -17,6 +17,8 @@ import { Banner } from '@/ui/molecules/Banner';
 import { SegmentedControl } from '@/ui/molecules/SegmentedControl';
 import { ConfirmDialog } from '@/ui/organisms/ConfirmDialog';
 import { Island } from '@/ui/organisms/Island';
+import { Icon } from '@/ui/icons';
+import type { DraftSaveStatus } from '../../customer-drafts-runner';
 import { usePlatform } from '@/ui/platform';
 import { CustomerAccountSummary } from '../../components/CustomerAccountSummary';
 import { CustomerLocationBlock } from '../../components/CustomerLocationBlock';
@@ -104,8 +106,17 @@ export type NewCustomerScreenProps = {
   banner?: ReactNode;
   /** CA-5: sin conexión, «Guardar cliente» y «Descartar» se ven deshabilitados. */
   isOnline: boolean;
-  /** El cliente ya existe (tiene nombre): sin él no hay nada que guardar ni descartar. */
+  /** Tiene nombre: sin él no hay nada que guardar (BR-CUS-01). */
   created: boolean;
+  /**
+   * Ronda 44 (ADR-0056): la señal de que lo escrito se guarda solo como cliente sin guardar: guardando · guardado (en la
+   * nube) · solo en este teléfono. `null` mientras no hay nada escrito (la ficha vacía no la muestra).
+   */
+  saveStatus?: DraftSaveStatus | null;
+  /** Primer nombre del cliente, para «¿Descartar a Natalia?» (`null`: «este cliente»). */
+  firstName?: string | null;
+  /** Hay algo escrito: «Descartar» pregunta antes de borrarlo; si no, solo sale. */
+  hasContent?: boolean;
   /** Termina de escribir lo pendiente y lleva a la ficha. */
   onSave: () => Promise<void>;
   /** El diálogo de descartar (también al salir por Volver o por la navegación, BR-CUS-14). */
@@ -146,7 +157,7 @@ export function NewCustomerScreen(props: NewCustomerScreenProps) {
     isProspect: false,
   };
 
-  const discard = () => (created ? props.onDiscardOpenChange(true) : props.onLeave());
+  const discard = () => ((props.hasContent ?? created) ? props.onDiscardOpenChange(true) : props.onLeave());
   const saveDisabled = !created || !isOnline;
   const saveButton = (
     <Button
@@ -164,15 +175,13 @@ export function NewCustomerScreen(props: NewCustomerScreenProps) {
       {copy.ui.empty.needsConnection}
     </span>
   );
+  // Ronda 44: descartar es borrar lo escrito en el teléfono; sin señal también se puede.
   const discardButton = (
-    <Button
-      variant={mobile ? 'link' : 'secondary'}
-      state={created && !isOnline ? 'disabled' : 'normal'}
-      onClick={discard}
-    >
+    <Button variant={mobile ? 'link' : 'secondary'} onClick={discard}>
       {t.discard}
     </Button>
   );
+  const saveSignal = props.saveStatus ? <SaveSignal status={props.saveStatus} mobile={mobile} /> : null;
 
   const info = (
     <Island title={t.info.title} icon="person" divided complete={props.phone.trim() !== ''}>
@@ -319,7 +328,7 @@ export function NewCustomerScreen(props: NewCustomerScreenProps) {
         <header className={styles.mobileBar}>
           {discardButton}
           <h1 className={styles.mobileTitle}>{t.title}</h1>
-          <span />
+          <span className={styles.signalSlot}>{saveSignal}</span>
         </header>
       ) : (
         <header className={styles.bar}>
@@ -358,6 +367,7 @@ export function NewCustomerScreen(props: NewCustomerScreenProps) {
               error={props.nameError}
             />
           </div>
+          {!mobile && saveSignal}
         </div>
         <Island>
           <CustomerAccountSummary account={account} overdueSince={null} />
@@ -426,11 +436,47 @@ export function NewCustomerScreen(props: NewCustomerScreenProps) {
   );
 }
 
+const u = copy.customers.unsaved;
+
+/**
+ * Ronda 44 (Prop-16): celular A, junto al título (girando · check · sin señal); escritorio B, píldora punteada con el
+ * lápiz junto al nombre.
+ */
+function SaveSignal({ status, mobile }: { status: DraftSaveStatus; mobile: boolean }) {
+  const label =
+    status === 'local'
+      ? mobile
+        ? u.status.label.localMobile
+        : u.status.label.localDesktop
+      : u.status.label[status];
+  const mark =
+    status === 'saving' ? (
+      <span className={styles.spinner} aria-hidden="true" />
+    ) : (
+      <Icon name={status === 'saved' ? 'check' : 'offline'} size={15} tone="current" />
+    );
+  if (mobile)
+    return (
+      <span role="status" aria-label={label} className={styles.signal}>
+        {mark}
+        {u.status.mobile[status]}
+      </span>
+    );
+  return (
+    <span role="status" aria-label={label} className={styles.signalPill}>
+      <Icon name="edit" size={15} tone="current" />
+      {u.status.desktop[status]}
+      <span className={styles.signalMark}>{mark}</span>
+    </span>
+  );
+}
+
 function DiscardDialog({
   discardOpen,
   onDiscardOpenChange,
   discardSummary,
   onDiscard,
+  firstName,
 }: NewCustomerScreenProps) {
   const d = t.discardDialog;
   if (discardSummary?.blockedByDeposit)
@@ -445,15 +491,15 @@ function DiscardDialog({
         onConfirm={() => onDiscardOpenChange(false)}
       />
     );
-  const hasItems = discardSummary && (discardSummary.books > 0 || discardSummary.payments > 0);
+  // Ronda 44: lo que se descarta es el cliente sin guardar (lo escrito y sus fotos).
   return (
     <ConfirmDialog
       open={discardOpen}
       onOpenChange={onDiscardOpenChange}
       tone="danger"
-      title={d.title}
-      message={hasItems ? d.willRemove(discardSummary.books, discardSummary.payments) : d.message}
-      confirmLabel={d.leave}
+      title={u.discard.title(firstName ?? null)}
+      message={u.discard.message}
+      confirmLabel={u.discard.confirm}
       cancelLabel={t.keepEditing}
       onConfirm={onDiscard}
     />

@@ -42,6 +42,7 @@ Agregar libro desde la lista; acciones por fila en escritorio.
 - **CA-5.** **Dado** una búsqueda sin coincidencias, **entonces** se ve «Nadie coincide con «Marta»», «Busqué por nombre, teléfono, información, dirección y libros.», «Crear «Marta»» (abre Nuevo cliente con ese nombre) y, si se puede, «Buscar en Archivados» (HU-CLI-05).
 
 ## Cambios por iteración
+- **2026-12-08 (ronda 44, ADR-0056, Prop-16):** los **clientes sin guardar** van arriba, solo en Todos y al buscar (`UnsavedCustomers`): celular, rótulo «Sin guardar» y filas con avatar punteado y lápiz, «hace 10 min» sobre «Continuar», y deslizar a la izquierda para «Descartar»; escritorio, bloque punteado aparte con «Continuar» y basurita. Descartar pregunta. No suman en los conteos. «Nuevo cliente» pregunta primero si hay alguno («Tienes un cliente sin guardar», `NewCustomerQuestion`). Stories «Sin guardar», «· buscar», «· en Deudores no», «· descartar», «· móvil», «· sin conexión».
 - **2026-11-18 (decisiones del dueño al programarla):** (1) CA-5 sigue a HU-CLI-05 y su diseño «Escritorio · sin resultados» en vez de «Sin resultados para «Marta»» con «Quitar filtros»; (2) el orden por saldo se llama «Saldo pendiente» (se actualizó BR-CUS-05, que decía «Mayor deuda»).
 
 ## Terminado cuando

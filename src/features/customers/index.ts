@@ -33,6 +33,21 @@ export {
   useUpdateCustomer,
 } from './hooks';
 export {
+  CustomerDraftsProvider,
+  useCustomerDraft,
+  useCustomerDraftActions,
+  useCustomerDrafts,
+  useDraftPhotoUrls,
+  useDraftSaveStatus,
+} from './customer-drafts-provider';
+export type { DraftSaveStatus } from './customer-drafts-runner';
+export {
+  NewCustomerGateProvider,
+  useStartNewCustomer,
+  type NewCustomerGateRoutes,
+} from './new-customer-gate';
+export { UnsavedCustomers } from './components/UnsavedCustomers';
+export {
   PendingPhotosProvider,
   usePendingPhotos,
   useQueueNewCustomerPhotos,

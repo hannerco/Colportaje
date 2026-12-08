@@ -25,6 +25,13 @@ export type ConfirmDialogProps = {
   children?: ReactNode;
   /** La acción se ve apagada (p. ej. «Guardar corrección» hasta que algo cambie). */
   confirmDisabled?: boolean;
+  /**
+   * Al tocar el botón secundario (no al cerrar con Esc o tocando fuera): p. ej. «Crear otro cliente» abre otra
+   * pregunta (ronda 44). El diálogo se cierra igual.
+   */
+  onCancel?: () => void;
+  /** Ventana más ancha en escritorio (480), para un contenido con filas (ronda 44). */
+  wide?: boolean;
 };
 
 /**
@@ -43,6 +50,8 @@ export function ConfirmDialog({
   onConfirm,
   children,
   confirmDisabled = false,
+  onCancel,
+  wide = false,
 }: ConfirmDialogProps) {
   const mobile = usePlatform() === 'mobile';
   const [pending, setPending] = useState(false);
@@ -86,7 +95,12 @@ export function ConfirmDialog({
   const width = mobile ? 'full' : 'auto';
   const cancel = (
     <AlertDialog.Cancel asChild key="cancel">
-      <Button variant="tertiary" width={width} state={pending ? 'disabled' : 'normal'}>
+      <Button
+        variant="tertiary"
+        width={width}
+        state={pending ? 'disabled' : 'normal'}
+        {...(onCancel ? { onClick: onCancel } : {})}
+      >
         {cancelLabel}
       </Button>
     </AlertDialog.Cancel>
@@ -112,6 +126,7 @@ export function ConfirmDialog({
         <AlertDialog.Content
           className={styles.dialog}
           data-shape={mobile ? 'sheet' : 'window'}
+          data-wide={wide || undefined}
           onEscapeKeyDown={(event) => {
             if (pending) event.preventDefault();
           }}

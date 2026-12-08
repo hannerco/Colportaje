@@ -348,6 +348,11 @@
   --bar-blur: 16px;
   --layer-nav: 30; /* barra inferior y botón flotante, debajo de las hojas */
   --dialog-width: 440px; /* diálogo en escritorio (HU-UI-24) */
+  --dialog-width-wide: 480px; /* diálogo con filas: «Tienes N clientes sin guardar» (ronda 44) */
+  --size-unsaved-row: 56px; /* fila de un cliente sin guardar en escritorio (ronda 44) */
+  --size-swipe-action: 92px; /* botón «Descartar» al deslizar una fila en celular (ronda 44) */
+  --swipe-reveal: 100px; /* cuánto se corre la fila deslizada para mostrar su botón */
+  --border-draft: 1.5px dashed var(--color-neutral-border); /* marca de borrador (Abibono, cliente sin guardar) */
   --dialog-padding: 24px;
   --dialog-sheet-padding: 10px 20px calc(28px + var(--safe-bottom)); /* diálogo como hoja en móvil */
   --money-summary-width: 1100px; /* resumen de dinero en escritorio (HU-UI-25) */

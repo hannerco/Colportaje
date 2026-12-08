@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import type { DraftSaveStatus } from '../../customer-drafts-runner';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import type { CustomerDetail } from '@/domain/customer-detail';
@@ -67,6 +68,8 @@ type DemoProps = {
   initialLocation?: { lat: number; lng: number } | null;
   onChooseLocation?: () => void;
   initialInvoices?: CustomerInvoice[];
+  /** Ronda 44: la señal de guardado del cliente sin guardar (sin valor, según haya algo escrito: «Guardado»). */
+  saveStatus?: DraftSaveStatus | null;
 };
 
 /** La pantalla con su estado (como el contenedor) y un Aviso para el error al guardar. */
@@ -95,6 +98,7 @@ function DemoInner({
   initialLocation = null,
   onChooseLocation = () => {},
   initialInvoices,
+  saveStatus,
 }: DemoProps) {
   const toast = useToast();
   const [name, setName] = useState(initialName);
@@ -172,6 +176,11 @@ function DemoInner({
       banner={isOnline ? undefined : <Banner tone="offline" />}
       isOnline={isOnline}
       created={name.trim() !== ''}
+      firstName={name.trim().split(/\s+/)[0] || null}
+      hasContent={name.trim() !== '' || books.length > 0}
+      saveStatus={
+        saveStatus !== undefined ? saveStatus : name.trim() !== '' || books.length > 0 ? 'saved' : null
+      }
       onSave={async () => {
         onSave();
         if (save === 'pending') return new Promise<void>(() => {});
@@ -401,10 +410,37 @@ export const Descartar: Story = {
     await userEvent.click(button(frame, 'Descartar')!);
     await waitFor(() => expect(frame.querySelector('[role="alertdialog"]')).not.toBeNull());
     const dialog = frame.querySelector<HTMLElement>('[role="alertdialog"]')!;
-    expect(dialog.textContent).toContain('¿Salir sin guardar?');
-    expect(dialog.textContent).toContain('Se pierde lo que escribiste');
-    await userEvent.click(button(dialog, 'Salir')!);
+    // Ronda 44: se descarta el cliente sin guardar, con su primer nombre.
+    expect(dialog.textContent).toContain('¿Descartar a Natalia?');
+    expect(dialog.textContent).toContain('Se borra lo que escribiste y sus fotos.');
+    await userEvent.click(button(dialog, 'Descartar')!);
     expect(args.onDiscard).toHaveBeenCalled();
+  },
+};
+
+/** Ronda 44 (Prop-16): la señal de que lo escrito se guarda solo, en sus tres estados. */
+export const SenalGuardado: Story = {
+  name: 'Sin guardar · guardado',
+  args: { initialName: 'Natalia Andrea Cárdenas', books: BOOKS, saveStatus: 'saved' },
+  play: async ({ canvasElement }) => {
+    for (const frame of frames(canvasElement)) {
+      const signal = frame.querySelector<HTMLElement>('[role="status"][aria-label^="Sin guardar"]')!;
+      expect(signal.getAttribute('aria-label')).toBe('Sin guardar, guardado en la nube');
+    }
+  },
+};
+
+export const SenalGuardando: Story = {
+  name: 'Sin guardar · guardando',
+  args: { initialName: 'Natalia Andrea Cárdenas', books: BOOKS, saveStatus: 'saving' },
+};
+
+export const SenalSinSenal: Story = {
+  name: 'Sin guardar · sin señal',
+  args: { initialName: 'Natalia Andrea Cárdenas', books: BOOKS, saveStatus: 'local', isOnline: false },
+  play: async ({ canvasElement }) => {
+    for (const frame of frames(canvasElement))
+      expect(frame.textContent).toMatch(/Sin guardar · en este equipo|En este teléfono/);
   },
 };
 

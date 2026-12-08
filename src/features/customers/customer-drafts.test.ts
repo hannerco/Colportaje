@@ -74,20 +74,34 @@ describe('escribir en el teléfono', () => {
     expect(isSynced(deps.localDrafts.saved.get(ID)!)).toBe(false);
   });
 
-  it('si se borra todo lo escrito, no queda cliente sin guardar', async () => {
+  it('si se borra todo lo escrito, no queda cliente sin guardar (se oculta y la sincronización lo borra)', async () => {
     const deps = setup({ phone: [local()] });
     await writeDraft(deps, { id: ID, data: blank, editedAt: T2 });
+    expect(deps.localDrafts.saved.get(ID)?.discarded).toBe(true);
+    await syncDrafts(deps, 0);
     expect(deps.localDrafts.saved.size).toBe(0);
   });
 });
 
 describe('descartar', () => {
-  it('uno que nunca subió se borra del teléfono de una vez', async () => {
+  it('uno que nunca subió queda marcado hasta que la sincronización lo confirme, y luego se borra con sus fotos', async () => {
     const deps = setup({ phone: [local()] });
     deps.localDrafts.files.set('f', { draftId: ID, file: new Blob(['x']) });
     await markDiscarded(deps, ID);
+    expect(deps.localDrafts.saved.get(ID)?.discarded).toBe(true);
+    await syncDrafts(deps, 0);
     expect(deps.localDrafts.saved.size).toBe(0);
     expect(deps.localDrafts.files.size).toBe(0);
+  });
+
+  it('si una subida en curso lo dejó en la nube, no vuelve: la sincronización lo borra allá', async () => {
+    const deps = setup({
+      phone: [local({ discarded: true })],
+      cloud: [{ id: ID, editedAt: T1, data: maria }],
+    });
+    await syncDrafts(deps, 0);
+    expect(deps.customerDrafts.saved.size).toBe(0);
+    expect(deps.localDrafts.saved.size).toBe(0);
   });
 
   it('uno que ya está en la nube se oculta y la sincronización lo borra allá, con sus fotos', async () => {

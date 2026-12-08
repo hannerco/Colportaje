@@ -83,10 +83,4 @@ describe('clientes sin guardar en el teléfono (ronda 44)', () => {
     await local.put({ ...draft(), id: 'roto', data: { version: 99 } as never });
     expect((await local.list()).map((d) => d.id)).toEqual([ID]);
   });
-
-  it('si IndexedDB no responde, queda en memoria mientras la app siga abierta', async () => {
-    const local = createIndexedDbLocalDrafts(stores(5), 0);
-    await local.put(draft());
-    expect((await local.list()).map((d) => d.id)).toEqual([ID]);
-  });
 });

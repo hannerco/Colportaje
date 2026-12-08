@@ -83,23 +83,14 @@ export async function saveDraftPhoto(
 }
 
 /**
- * «Descartar»: se oculta ya y la sincronización lo borra de la nube, con sus fotos. Si nunca subió, se borra del
- * teléfono de una vez.
+ * «Descartar»: se oculta ya y la sincronización lo borra de la nube (con sus fotos) y luego del teléfono. Aunque nunca
+ * haya subido, queda marcado hasta entonces: una subida que ya estaba en curso podría dejarlo en la nube, y sin la
+ * marca la siguiente sincronización lo traería de vuelta.
  */
 export async function markDiscarded(
   deps: Pick<CustomerDraftsDeps, 'localDrafts'>,
   id: string,
 ): Promise<void> {
-  const current = await deps.localDrafts.get(id);
-  if (!current) return;
-  const everUploaded =
-    current.syncedEditedAt !== null ||
-    Object.keys(current.uploads).length > 0 ||
-    draftPhotoRefs(current.data).some((photo) => photo.uploaded !== null);
-  if (!everUploaded) {
-    await deps.localDrafts.remove(id);
-    return;
-  }
   await deps.localDrafts.update(id, (draft) => draft && { ...draft, discarded: true });
 }
 
@@ -269,4 +260,14 @@ async function pull(deps: Pick<CustomerDraftsDeps, 'localDrafts'>, ownerId: stri
       ),
     };
   });
+}
+
+/**
+ * Al cerrar sesión (ADR-0056 §8): se borra del teléfono lo que ya está en la nube (vuelve al entrar). Lo que aún no
+ * subió (se escribió sin señal) se queda oculto, a nombre de su dueño, hasta que vuelva a entrar y suba: borrarlo
+ * sería perderlo. Otra persona que entre en este celular no lo ve.
+ */
+export async function forgetSyncedDrafts(deps: Pick<CustomerDraftsDeps, 'localDrafts'>): Promise<void> {
+  for (const draft of await deps.localDrafts.list())
+    if (isSynced(draft) || draft.discarded) await deps.localDrafts.remove(draft.id);
 }

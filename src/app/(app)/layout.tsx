@@ -4,6 +4,11 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useTransition, type ReactNode } from 'react';
 import { useSession } from '@/features/auth';
 import {
+  NewCustomerGateProvider,
+  useStartNewCustomer,
+  type NewCustomerGateRoutes,
+} from '@/features/customers';
+import {
   AppShellProvider,
   BootScreen,
   InstallGate,
@@ -12,6 +17,32 @@ import {
   useClientSideLinks,
 } from '@/features/shell';
 import { RouteProgress } from '@/ui/atoms/RouteProgress';
+
+/** Ronda 44: «Nuevo cliente» pregunta primero si hay clientes sin guardar. */
+const GATE_ROUTES: NewCustomerGateRoutes = {
+  newCustomer: ({ name, another }) =>
+    another ? ROUTES.newCustomerAnother(name) : name ? ROUTES.newCustomerNamed(name) : ROUTES.newCustomer,
+  continueDraft: ROUTES.continueCustomerDraft,
+};
+
+/** El armazón con el «Nuevo cliente» de la navegación que pregunta por los clientes sin guardar. */
+function GatedShell({
+  pathname,
+  navigate,
+  children,
+}: {
+  pathname: string;
+  navigate: (href: string) => void;
+  children: ReactNode;
+}) {
+  const start = useStartNewCustomer();
+  const onNewCustomer = useCallback(() => start(), [start]);
+  return (
+    <AppShellProvider pathname={pathname} navigate={navigate} onNewCustomer={onNewCustomer}>
+      {children}
+    </AppShellProvider>
+  );
+}
 
 /** Rutas de la app (HU-PAN-BASE-01): exigen sesión y dan a cada pantalla la navegación y el estado de conexión. */
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -54,10 +85,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   // Ronda 37: mientras se abre la sesión, la pantalla de arranque con el logo.
   if (session.status !== 'signed_in') return <BootScreen />;
   return (
-    <AppShellProvider pathname={pathname} navigate={navigate}>
-      <RouteProgress active={navigating} />
-      {children}
-      <InstallGate />
-    </AppShellProvider>
+    <NewCustomerGateProvider navigate={navigate} routes={GATE_ROUTES}>
+      <GatedShell pathname={pathname} navigate={navigate}>
+        <RouteProgress active={navigating} />
+        {children}
+        <InstallGate />
+      </GatedShell>
+    </NewCustomerGateProvider>
   );
 }
