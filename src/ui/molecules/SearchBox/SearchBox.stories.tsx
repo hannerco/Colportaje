@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { expect, fn, userEvent } from 'storybook/test';
 import { SearchBox, type SearchBoxProps } from './SearchBox';
 
@@ -148,6 +148,32 @@ export const VacioConFiltros: Story = {
 export const ConTexto: Story = {
   name: 'Con texto · móvil',
   args: { value: 'Marí', resultsAnnouncement: '3 clientes' },
+};
+
+/** Como las listas: el texto vive en la URL y vuelve a la caja tarde (Next lo aplica en una transición). */
+function Lagging(args: SearchBoxProps) {
+  const [value, setValue] = useState('');
+  const [typed, setTyped] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setValue(typed), 150);
+    return () => clearTimeout(timer);
+  }, [typed]);
+  return <SearchBox {...args} value={value} onValueChange={setTyped} />;
+}
+
+/** Escribir rápido no pierde letras aunque el valor vuelva tarde («salud y», no «alud y»; CI 2026-11-29). */
+export const EscrituraRapida: Story = {
+  name: 'Escritura rápida',
+  render: (args) => <Lagging {...args} />,
+  play: async ({ canvasElement }) => {
+    for (const frame of frames(canvasElement)) {
+      const input = inputOf(frame);
+      await userEvent.type(input, 'salud y', { delay: 20 });
+      expect(input.value).toBe('salud y');
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      expect(input.value).toBe('salud y');
+    }
+  },
 };
 
 /** Todas las variantes en claro y oscuro × escritorio y móvil. */
