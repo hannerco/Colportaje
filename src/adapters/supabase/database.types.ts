@@ -288,6 +288,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      customer_draft: {
+        Row: {
+          created_at: string;
+          data: NonNullable<Json>;
+          edited_at: string;
+          id: string;
+          owner_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          data: NonNullable<Json>;
+          edited_at: string;
+          id: string;
+          owner_id?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          data?: NonNullable<Json>;
+          edited_at?: string;
+          id?: string;
+          owner_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       customer_invoice: {
         Row: {
           created_at: string;
@@ -896,6 +924,7 @@ export type Database = {
         Returns: string[];
       };
       return_copy_from_customer: { Args: { p_copy_id: string; p_reason: string }; Returns: string };
+      save_customer_draft: { Args: { p_data: Json; p_edited_at: string; p_id: string }; Returns: string };
       save_deposit_draft: { Args: { p_deposit: Json }; Returns: string };
       save_new_customer: {
         Args: { p_books: Json; p_customer: Json; p_down: Json; p_plan: Json };

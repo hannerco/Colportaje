@@ -21,8 +21,8 @@ describe('bandeja de fotos en IndexedDB (ADR-0054)', () => {
     const saved = await outbox.list();
     expect(saved.map((p) => p.photoId).sort()).toEqual(['p1', 'p2']);
     const first = saved.find((p) => p.photoId === 'p1')!;
-    expect(first.file.type).toBe('image/jpeg');
-    expect([...new Uint8Array(await first.file.arrayBuffer())]).toEqual([1, 2, 3]);
+    expect(first.file?.type).toBe('image/jpeg');
+    expect([...new Uint8Array(await first.file!.arrayBuffer())]).toEqual([1, 2, 3]);
 
     await outbox.remove('p1');
     expect((await outbox.list()).map((p) => p.photoId)).toEqual(['p2']);
