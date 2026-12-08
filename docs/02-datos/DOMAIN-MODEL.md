@@ -83,8 +83,8 @@ Lectura: todo autenticado. Escritura: admin.
 | `agreed_price` | `integer null` | `≥ 0`; no nulo si vendido a cliente; nulo si `in_stock` |
 | `public_price_snapshot` | `integer null` | copia del título al recibirse (nulo en minibooks sin precio) |
 | `colportor_price_snapshot` | `integer` | copia del título al recibirse |
-| `received_at` | `date` | por defecto hoy; editable (BR-COPY-04); `≤ hoy` y `≤ sold_at` |
-| `sold_at` | `timestamptz null` | fecha de venta elegida por el colportor; no futura ni anterior a `received_at`; editable con historial (ADR-0049) |
+| `received_at` | `date` | por defecto hoy; editable (BR-COPY-04); `≤ hoy`; si queda después de `sold_at`, solo aviso (ADR-0055) |
+| `sold_at` | `timestamptz null` | fecha de venta elegida por el colportor; no futura; puede ser anterior a `received_at` con aviso (ADR-0055); editable con historial (ADR-0049) |
 
 Checks: `status <> 'sold' ⇒ customer_id, agreed_price, sold_at, minibook_sale_id nulos`. `customer_id not null ⇒ status = 'sold'`.
 Índices: `(owner_id,status)`, `(owner_id,title_id,status)`, `(customer_id)`.
