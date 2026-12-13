@@ -123,6 +123,18 @@ describe('save_new_customer (#57)', () => {
     ).toBe(0);
   });
 
+  it('ronda 43: un libro vendido antes de su recibido se guarda (antes daba UNEXPECTED: SOLD_BEFORE_RECEIVED)', async () => {
+    // Recibido el 30/10/2026 (newCopy); vendido el 20/10/2026: inventario registrado después de vender.
+    const copyId = await newCopy();
+    const value = draft([{ copyId, agreedPrice: 100_000, soldOn: localDate('2026-10-20') }]);
+    expect(await saveNewCustomer(deps(), value)).toEqual({ ok: true, value: { id: value.id } });
+    const { rows } = await pool.query(
+      `select status, (sold_at at time zone 'America/Bogota')::date::text as day from public.copy where id = $1`,
+      [copyId],
+    );
+    expect(rows).toEqual([{ status: 'sold', day: '2026-10-20' }]);
+  });
+
   it('reintentar con el mismo id no duplica', async () => {
     const input = draft([]);
     expect((await saveNewCustomer(deps(), input)).ok).toBe(true);

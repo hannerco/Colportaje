@@ -40,7 +40,7 @@ describe('textos de los errores (HU-PAN-BASE-01)', () => {
       'OFFLINE',
       'NETWORK_ERROR',
       'PAYMENT_LOCKED',
-      'SOLD_BEFORE_RECEIVED',
+      'SOLD_IN_FUTURE',
       'NO_RECEIPT',
       'STORAGE_FAILED',
     ])

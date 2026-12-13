@@ -17,15 +17,15 @@ import { err, ok, type Result } from './shared/result';
 import { toBogotaDate, type Instant, type LocalDate } from './time';
 import type { Title, TitleCategory } from './title';
 
+/** Ronda 43 (ADR-0055): el recibido puede quedar después de la venta (antes, `DATE_AFTER_SALE`). */
 export const RECEIVED_DATE_ERROR_CODES = {
   DATE_IN_FUTURE: 'DATE_IN_FUTURE',
-  DATE_AFTER_SALE: 'DATE_AFTER_SALE',
 } as const;
 
 /** HU-CLI-13: errores de la fecha de venta (además de `COPY_NOT_SOLD` y `COPY_IS_MINIBOOK` de ASSIGN_ERROR_CODES). */
+/** Ronda 43 (ADR-0055): se puede vender antes del recibido (antes, `SOLD_BEFORE_RECEIVED`). */
 export const SOLD_DATE_ERROR_CODES = {
   SOLD_IN_FUTURE: 'SOLD_IN_FUTURE',
-  SOLD_BEFORE_RECEIVED: 'SOLD_BEFORE_RECEIVED',
 } as const;
 
 export type CopyCapabilities = {
@@ -173,19 +173,11 @@ export const buildCopyDetail = (input: {
 };
 
 /**
- * HU-CLI-13 R2 / BR-COPY-06: la fecha de venta no es futura ni anterior al día de recibido (días de Bogotá).
- * Sin `receivedAt` (no se conoce aún), solo se revisa que no sea futura; la base vuelve a validar todo.
- * Errores: `SOLD_IN_FUTURE`, `SOLD_BEFORE_RECEIVED`.
+ * HU-CLI-13 R2 / BR-GEN-16: la fecha de venta no es futura (días de Bogotá). Puede ser anterior al recibido (ronda 43,
+ * ADR-0055: la app avisa y deja continuar). La base vuelve a validar. Errores: `SOLD_IN_FUTURE`.
  */
-export const validateSoldAt = (
-  soldOn: LocalDate,
-  receivedAt: LocalDate | null,
-  today: LocalDate,
-): Result<LocalDate, AppError> => {
-  if (soldOn > today) return err(appError(SOLD_DATE_ERROR_CODES.SOLD_IN_FUTURE));
-  if (receivedAt && soldOn < receivedAt) return err(appError(SOLD_DATE_ERROR_CODES.SOLD_BEFORE_RECEIVED));
-  return ok(soldOn);
-};
+export const validateSoldAt = (soldOn: LocalDate, today: LocalDate): Result<LocalDate, AppError> =>
+  soldOn > today ? err(appError(SOLD_DATE_ERROR_CODES.SOLD_IN_FUTURE)) : ok(soldOn);
 
 /**
  * I-32: el instante que se guarda para un día de venta. Hoy: el instante actual; otro día: las 12:00 de ese día
@@ -195,15 +187,8 @@ export const soldAtInstant = (soldOn: LocalDate, now: Instant): Instant =>
   soldOn === toBogotaDate(now) ? now : new Date(`${soldOn}T17:00:00.000Z`);
 
 /**
- * R1 / BR-COPY-04: la fecha de recibido no es futura (Bogotá) ni posterior al día de la venta.
- * Errores: `DATE_IN_FUTURE`, `DATE_AFTER_SALE`.
+ * R1 / BR-COPY-04: la fecha de recibido no es futura (Bogotá). Puede quedar después de la venta (ronda 43, ADR-0055:
+ * la app avisa y deja guardar). Errores: `DATE_IN_FUTURE`.
  */
-export const validateReceivedDate = (
-  date: LocalDate,
-  today: LocalDate,
-  soldAt: Instant | null,
-): Result<LocalDate, AppError> => {
-  if (date > today) return err(appError(RECEIVED_DATE_ERROR_CODES.DATE_IN_FUTURE));
-  if (soldAt && date > toBogotaDate(soldAt)) return err(appError(RECEIVED_DATE_ERROR_CODES.DATE_AFTER_SALE));
-  return ok(date);
-};
+export const validateReceivedDate = (date: LocalDate, today: LocalDate): Result<LocalDate, AppError> =>
+  date > today ? err(appError(RECEIVED_DATE_ERROR_CODES.DATE_IN_FUTURE)) : ok(date);

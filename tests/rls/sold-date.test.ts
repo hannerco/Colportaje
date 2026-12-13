@@ -128,17 +128,14 @@ describe('assign_copy_to_customer con fecha de venta (HU-CLI-13)', () => {
       }
     }));
 
-  it('CA-3: vender antes del día de recibido da SOLD_BEFORE_RECEIVED; el mismo día se puede', () =>
+  it('ronda 43: se puede vender antes del día de recibido (antes, SOLD_BEFORE_RECEIVED)', () =>
     inTransaction(async (tx) => {
       const { today, owner, customer, copy } = await setup(tx, 21);
-      expect(await assign(tx, owner, copy, customer, addDays(today, -24))).toMatchObject({
-        ok: false,
-        code: 'SOLD_BEFORE_RECEIVED',
-        pgCode: 'P0001',
-      });
-      expect((await soldRow(tx, copy)).status).toBe('in_stock');
-      expect(validateSoldAt(addDays(today, -24), addDays(today, -21), today)).toMatchObject({ ok: false });
-      expect(await assign(tx, owner, copy, customer, addDays(today, -21))).toMatchObject({ ok: true });
+      expect(await assign(tx, owner, copy, customer, addDays(today, -24))).toMatchObject({ ok: true });
+      const row = await soldRow(tx, copy);
+      expect(row.status).toBe('sold');
+      expect(row.day).toBe(addDays(today, -24));
+      expect(validateSoldAt(addDays(today, -24), today)).toMatchObject({ ok: true });
     }));
 
   it('CA-4: vender mañana da SOLD_IN_FUTURE', () =>
@@ -188,31 +185,23 @@ describe('update_sold_at (HU-CLI-13)', () => {
       expect(await customerSince(tx, customer)).toBe(addDays(today, -6));
     }));
 
-  it('CA-3 / CA-4 al editar: anterior al recibido o futuro se rechazan y la fecha no cambia', () =>
+  it('al editar: anterior al recibido se permite (ronda 43); futuro se rechaza y la fecha no cambia', () =>
     inTransaction(async (tx) => {
       const { today, owner, customer, copy } = await setup(tx, 21);
       await assign(tx, owner, copy, customer, addDays(today, -13));
-      expect(await updateSoldAt(tx, owner, copy, addDays(today, -22))).toMatchObject({
-        ok: false,
-        code: 'SOLD_BEFORE_RECEIVED',
-      });
+      expect(await updateSoldAt(tx, owner, copy, addDays(today, -22))).toMatchObject({ ok: true });
       expect(await updateSoldAt(tx, owner, copy, addDays(today, 1))).toMatchObject({
         ok: false,
         code: 'SOLD_IN_FUTURE',
       });
-      expect((await soldRow(tx, copy)).day).toBe(addDays(today, -13));
+      expect((await soldRow(tx, copy)).day).toBe(addDays(today, -22));
     }));
 
-  it('CA-6 / R5: con la venta movida, el recibido no puede pasar de la venta nueva', () =>
+  it('ronda 43: el recibido puede quedar después de la venta (antes, DATE_AFTER_SALE)', () =>
     inTransaction(async (tx) => {
       const { today, owner, customer, copy } = await setup(tx, 21);
-      await assign(tx, owner, copy, customer, addDays(today, -13));
-      await updateSoldAt(tx, owner, copy, addDays(today, -15));
-      expect(await updateReceived(tx, owner, copy, addDays(today, -14))).toMatchObject({
-        ok: false,
-        code: 'DATE_AFTER_SALE',
-      });
-      expect(await updateReceived(tx, owner, copy, addDays(today, -15))).toMatchObject({ ok: true });
+      await assign(tx, owner, copy, customer, addDays(today, -15));
+      expect(await updateReceived(tx, owner, copy, addDays(today, -14))).toMatchObject({ ok: true });
     }));
 
   it('CA-7: en físico da COPY_NOT_SOLD; un minibook da COPY_IS_MINIBOOK', () =>

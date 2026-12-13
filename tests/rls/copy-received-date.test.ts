@@ -72,14 +72,12 @@ const receivedOf = async (tx: Tx, copy: string) =>
     .rows[0]!.d;
 
 describe('update_copy_received_date (HU-INV-05)', () => {
-  it('CA-2: vendido el 02/11 → el 03/11 da DATE_AFTER_SALE; el 28/10 se guarda y queda en el historial', () =>
+  it('ronda 43: vendido el 02/11, el recibido al 03/11 se permite; el 28/10 se guarda y queda en el historial', () =>
     inTransaction(async (tx) => {
       const { owner, copy } = await setup(tx, '2026-11-02T15:00:00Z');
-      expect(await updateDate(tx, owner, copy, '2026-11-03')).toMatchObject({
-        ok: false,
-        code: 'DATE_AFTER_SALE',
-      });
-      expect(await receivedOf(tx, copy)).toBe('2026-10-20');
+      expect(await updateDate(tx, owner, copy, '2026-11-03')).toEqual({ ok: true });
+      expect(await receivedOf(tx, copy)).toBe('2026-11-03');
+      await updateDate(tx, owner, copy, '2026-10-20');
 
       expect(await updateDate(tx, owner, copy, '2026-10-28')).toEqual({ ok: true });
       expect(await receivedOf(tx, copy)).toBe('2026-10-28');
@@ -87,9 +85,11 @@ describe('update_copy_received_date (HU-INV-05)', () => {
         'select type, data from public.copy_event where copy_id = $1 and type = $2',
         [copy, 'received_date_changed'],
       );
-      expect(events.rows).toEqual([
-        { type: 'received_date_changed', data: { oldDate: '2026-10-20', newDate: '2026-10-28' } },
-      ]);
+      expect(events.rows).toHaveLength(3);
+      expect(events.rows).toContainEqual({
+        type: 'received_date_changed',
+        data: { oldDate: '2026-10-20', newDate: '2026-10-28' },
+      });
     }));
 
   it('R4: en un vendido no cambia nada del cliente (ni su última modificación) ni de la venta', () =>
@@ -128,14 +128,14 @@ describe('update_copy_received_date (HU-INV-05)', () => {
 
   it.each([
     ['2026-11-02', '2026-11-03T03:30:00Z', true], // vendido el 02/11 a las 10:30 p. m. en Bogotá
-    ['2026-11-03', '2026-11-03T03:30:00Z', false],
+    ['2026-11-03', '2026-11-03T03:30:00Z', true], // ronda 43: después de la venta también
     ['2026-11-02', '2026-11-02T15:00:00Z', true],
-    ['2026-11-03', '2026-11-02T15:00:00Z', false],
+    ['2026-11-03', '2026-11-02T15:00:00Z', true],
     ['2026-10-01', '2026-11-02T15:00:00Z', true],
   ])('paridad con el dominio: recibido %s con venta %s', (date, soldAt, accepted) =>
     inTransaction(async (tx) => {
       const { owner, copy } = await setup(tx, soldAt);
-      const domain = validateReceivedDate(localDate(date), localDate(await today(tx)), new Date(soldAt));
+      const domain = validateReceivedDate(localDate(date), localDate(await today(tx)));
       expect(domain.ok).toBe(accepted);
       expect((await updateDate(tx, owner, copy, date)).ok).toBe(accepted);
     }),
@@ -143,16 +143,13 @@ describe('update_copy_received_date (HU-INV-05)', () => {
 });
 
 describe('la base valida la fecha en toda escritura del ejemplar (trigger)', () => {
-  it('vender con una fecha de venta anterior al recibido se rechaza', () =>
+  it('ronda 43: vender con una fecha de venta anterior al recibido se permite', () =>
     inTransaction(async (tx) => {
       const { customer, copy } = await setup(tx);
-      expect(
-        await expectError(
-          tx,
-          `update public.copy set status = 'sold', customer_id = $2, agreed_price = 1, sold_at = '2026-10-19T15:00:00Z' where id = $1`,
-          [copy, customer],
-        ),
-      ).toBe(RAISED);
+      await tx.query(
+        `update public.copy set status = 'sold', customer_id = $2, agreed_price = 1, sold_at = '2026-10-19T15:00:00Z' where id = $1`,
+        [copy, customer],
+      );
     }));
 
   it('insertar un ejemplar con recibido futuro se rechaza', () =>

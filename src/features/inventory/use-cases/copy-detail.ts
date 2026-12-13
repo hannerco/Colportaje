@@ -49,7 +49,7 @@ export type UpdateReceivedDateDeps = {
 
 /**
  * Cambia la fecha de recibido (BR-COPY-04). La base vuelve a validar, también contra la fecha de venta.
- * Errores: `OFFLINE` (sin intentar), `DATE_IN_FUTURE`, `DATE_AFTER_SALE`, `NOT_FOUND`, `NETWORK_ERROR`.
+ * Errores: `OFFLINE` (sin intentar), `DATE_IN_FUTURE`, `NOT_FOUND`, `NETWORK_ERROR`.
  */
 export async function updateReceivedDate(
   deps: UpdateReceivedDateDeps,
@@ -57,7 +57,7 @@ export async function updateReceivedDate(
   date: LocalDate,
 ): Promise<Result<void, AppError>> {
   return runMutation(deps.connectivity, async () => {
-    const valid = validateReceivedDate(date, todayBogota(deps.clock), null);
+    const valid = validateReceivedDate(date, todayBogota(deps.clock));
     if (!valid.ok) return valid;
     return deps.copies.updateReceivedDate(copyId, valid.value);
   });

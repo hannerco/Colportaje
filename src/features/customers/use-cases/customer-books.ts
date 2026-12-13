@@ -49,7 +49,7 @@ const accountOf = async (
 /**
  * Agrega (vende) un ejemplar en físico al cliente por su precio público copiado (R1, R2). Agregar nunca
  * genera sobrante: la deuda sube. `soldOn` es el día de la venta (HU-CLI-13); sin él, hoy.
- * Errores: `OFFLINE`, `SOLD_IN_FUTURE` (sin intentar), `SOLD_BEFORE_RECEIVED`, `COPY_NOT_IN_STOCK`,
+ * Errores: `OFFLINE`, `SOLD_IN_FUTURE` (sin intentar), `COPY_NOT_IN_STOCK`,
  * `COPY_IS_MINIBOOK`, `CUSTOMER_ARCHIVED`, `NOT_FOUND`, `NETWORK_ERROR`.
  */
 export async function assignCopyToCustomer(
@@ -60,8 +60,7 @@ export async function assignCopyToCustomer(
 ): Promise<Result<{ account: CustomerAccount }, AppError>> {
   return runMutation(deps.connectivity, async () => {
     if (options.soldOn) {
-      // El recibido no se conoce aquí: la base revisa que la venta no quede antes (SOLD_BEFORE_RECEIVED).
-      const valid = validateSoldAt(options.soldOn, null, todayBogota(deps.clock));
+      const valid = validateSoldAt(options.soldOn, todayBogota(deps.clock));
       if (!valid.ok) return valid;
     }
     const assigned = await deps.copies.assignToCustomer(copyId, customerId, options.soldOn);
@@ -128,7 +127,7 @@ export async function returnCopyFromCustomer(
 /**
  * Cambia la fecha de venta de un libro vendido (HU-CLI-13 R3, R4): solo esa fecha y la última modificación del
  * cliente; el precio, el estado y los abonos no cambian. Devuelve la cuenta recalculada («Cliente desde», R6).
- * Errores: `OFFLINE`, `SOLD_IN_FUTURE` (sin intentar), `SOLD_BEFORE_RECEIVED`, `COPY_NOT_SOLD`,
+ * Errores: `OFFLINE`, `SOLD_IN_FUTURE` (sin intentar), `COPY_NOT_SOLD`,
  * `COPY_IS_MINIBOOK`, `NOT_FOUND`, `NETWORK_ERROR`.
  */
 export async function updateSoldAt(
@@ -137,7 +136,7 @@ export async function updateSoldAt(
   soldOn: LocalDate,
 ): Promise<Result<{ account: CustomerAccount }, AppError>> {
   return runMutation(deps.connectivity, async () => {
-    const valid = validateSoldAt(soldOn, null, todayBogota(deps.clock));
+    const valid = validateSoldAt(soldOn, todayBogota(deps.clock));
     if (!valid.ok) return valid;
     const updated = await deps.copies.updateSoldAt(copyId, valid.value);
     if (!updated.ok) return updated;
