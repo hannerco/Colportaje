@@ -59,21 +59,21 @@ export interface CopyRepository {
 
   /**
    * Cambia la fecha de recibido (función `update_copy_received_date`). Errores: `DATE_IN_FUTURE`,
-   * `DATE_AFTER_SALE`, `NOT_FOUND`, `FORBIDDEN`, `NETWORK_ERROR`.
+   * `NOT_FOUND`, `FORBIDDEN`, `NETWORK_ERROR`.
    */
   updateReceivedDate(copyId: string, date: LocalDate): Promise<Result<void, AppError>>;
 
   /**
    * Vende un ejemplar en físico a un cliente por su precio público copiado (HU-CLI-09). Idempotente.
    * `soldOn`: el día de la venta (HU-CLI-13); sin él, hoy. Errores: `COPY_NOT_IN_STOCK`, `COPY_IS_MINIBOOK`,
-   * `CUSTOMER_ARCHIVED`, `SOLD_IN_FUTURE`, `SOLD_BEFORE_RECEIVED`, `NOT_FOUND`, `NETWORK_ERROR`.
+   * `CUSTOMER_ARCHIVED`, `SOLD_IN_FUTURE`, `NOT_FOUND`, `NETWORK_ERROR`.
    */
   assignToCustomer(copyId: string, customerId: string, soldOn?: LocalDate): Promise<Result<void, AppError>>;
 
   /**
    * Cambia la fecha de venta de un ejemplar vendido (HU-CLI-13, función `update_sold_at`). El mismo día no cambia
    * nada. Devuelve el cliente. Errores: `COPY_NOT_SOLD`, `COPY_IS_MINIBOOK`, `SOLD_IN_FUTURE`,
-   * `SOLD_BEFORE_RECEIVED`, `VALIDATION`, `NOT_FOUND`, `FORBIDDEN`, `NETWORK_ERROR`.
+   * `VALIDATION`, `NOT_FOUND`, `FORBIDDEN`, `NETWORK_ERROR`.
    */
   updateSoldAt(copyId: string, soldOn: LocalDate): Promise<Result<{ customerId: string }, AppError>>;
 

@@ -101,11 +101,11 @@ describe('detalle de un ejemplar contra Supabase local (HU-INV-05)', () => {
     expect(result.value.history[0]?.data).toMatchObject({ oldPrice: 98_000, newPrice: 93_000 });
   });
 
-  it('CA-2: recibido al 03/11 → DATE_AFTER_SALE; al 28/10 se guarda y aparece en el historial', async () => {
+  it('ronda 43: el recibido después de la venta se guarda; al 28/10 también y aparece en el historial', async () => {
     const copy = await soldCopy();
     expect(await updateReceivedDate(writeDeps(), copy, localDate('2026-11-03'))).toEqual({
-      ok: false,
-      error: { code: 'DATE_AFTER_SALE', retryable: false },
+      ok: true,
+      value: undefined,
     });
     expect(await updateReceivedDate(writeDeps(), copy, localDate('2026-10-28'))).toEqual({
       ok: true,
@@ -116,7 +116,7 @@ describe('detalle de un ejemplar contra Supabase local (HU-INV-05)', () => {
     expect(detail.value.receivedAt).toBe('2026-10-28');
     expect(detail.value.history[0]).toMatchObject({
       type: 'received_date_changed',
-      data: { oldDate: '2026-10-20', newDate: '2026-10-28' },
+      data: { oldDate: '2026-11-03', newDate: '2026-10-28' },
     });
   });
 

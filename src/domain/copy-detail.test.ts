@@ -238,65 +238,28 @@ describe('copy-detail: acciones permitidas (R3)', () => {
 
 describe('copy-detail: fecha de recibido (R1, BR-COPY-04)', () => {
   const today = localDate('2026-11-08');
-  const soldAt = new Date('2026-11-02T15:00:00Z');
 
-  it('CA-2: vendido el 02/11 → el 03/11 da DATE_AFTER_SALE; el 28/10 se acepta', () => {
-    expect(validateReceivedDate(localDate('2026-11-03'), today, soldAt)).toEqual({
-      ok: false,
-      error: { code: 'DATE_AFTER_SALE', retryable: false },
-    });
-    expect(validateReceivedDate(localDate('2026-10-28'), today, soldAt)).toEqual({
-      ok: true,
-      value: '2026-10-28',
-    });
-    expect(validateReceivedDate(localDate('2026-11-02'), today, soldAt).ok).toBe(true);
-  });
-
-  it('no puede ser futura; sin venta solo aplica hoy', () => {
-    expect(validateReceivedDate(localDate('2026-11-09'), today, null)).toEqual({
+  it('ronda 43: el recibido puede quedar después de la venta (antes, DATE_AFTER_SALE); solo no puede ser futuro', () => {
+    expect(validateReceivedDate(localDate('2026-11-03'), today)).toEqual({ ok: true, value: '2026-11-03' });
+    expect(validateReceivedDate(localDate('2026-10-28'), today).ok).toBe(true);
+    expect(validateReceivedDate(today, today).ok).toBe(true);
+    expect(validateReceivedDate(localDate('2026-11-09'), today)).toEqual({
       ok: false,
       error: { code: 'DATE_IN_FUTURE', retryable: false },
     });
-    expect(validateReceivedDate(today, today, null).ok).toBe(true);
-  });
-
-  it('la venta se compara en Bogotá: vendido el 02/11 a las 10:30 p. m. acepta el 02/11', () => {
-    expect(validateReceivedDate(localDate('2026-11-02'), today, new Date('2026-11-03T03:30:00Z')).ok).toBe(
-      true,
-    );
-    expect(validateReceivedDate(localDate('2026-11-03'), today, new Date('2026-11-03T03:30:00Z')).ok).toBe(
-      false,
-    );
   });
 });
 
 describe('copy-detail: fecha de venta (HU-CLI-13, BR-COPY-06, I-32)', () => {
   const today = localDate('2026-11-16');
-  const received = localDate('2026-10-28');
 
-  it('CA-1: el 05/11 con recibido el 28/10 se acepta; el mismo día del recibido también', () => {
-    expect(validateSoldAt(localDate('2026-11-05'), received, today)).toEqual({
-      ok: true,
-      value: '2026-11-05',
-    });
-    expect(validateSoldAt(received, received, today).ok).toBe(true);
-    expect(validateSoldAt(today, received, today).ok).toBe(true);
-  });
-
-  it('CA-3: antes del recibido da SOLD_BEFORE_RECEIVED', () => {
-    expect(validateSoldAt(localDate('2026-10-25'), received, today)).toEqual({
-      ok: false,
-      error: { code: 'SOLD_BEFORE_RECEIVED', retryable: false },
-    });
-  });
-
-  it('CA-4: mañana da SOLD_IN_FUTURE (también sin conocer el recibido)', () => {
-    expect(validateSoldAt(localDate('2026-11-17'), received, today)).toEqual({
+  it('ronda 43: se puede vender antes del recibido (antes, SOLD_BEFORE_RECEIVED); solo no puede ser futura', () => {
+    expect(validateSoldAt(localDate('2026-10-25'), today)).toEqual({ ok: true, value: '2026-10-25' });
+    expect(validateSoldAt(today, today).ok).toBe(true);
+    expect(validateSoldAt(localDate('2026-11-17'), today)).toEqual({
       ok: false,
       error: { code: 'SOLD_IN_FUTURE', retryable: false },
     });
-    expect(validateSoldAt(localDate('2026-11-17'), null, today).ok).toBe(false);
-    expect(validateSoldAt(localDate('2026-10-01'), null, today).ok).toBe(true);
   });
 
   it('I-32: hoy guarda el instante actual; otro día, las 12:00 de Bogotá (17:00 UTC)', () => {
