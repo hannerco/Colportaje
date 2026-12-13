@@ -49,7 +49,7 @@ test('flujo 8: la búsqueda tolera errores y tildes, busca por teléfono y ofrec
     'true',
   );
   await page.getByRole('button', { name: 'Descartar' }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Salir' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Descartar' }).click();
   await expect(page).toHaveURL(/\/clientes$/);
 });
 

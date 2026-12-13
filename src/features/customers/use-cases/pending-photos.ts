@@ -1,5 +1,6 @@
 // Bandeja de fotos (ADR-0054): las fotos de un cliente nuevo se guardan en el teléfono y se suben solas, aunque se
 // cierre la app o no haya señal. Ninguna foto se pierde sin que la persona lo decida.
+import type { DraftPhotoFiles } from '@/domain/customer-draft';
 import { COMMON_ERROR_CODES, type AppError } from '@/domain/shared/errors';
 import { ok, type Result } from '@/domain/shared/result';
 import type { LocalDate } from '@/domain/time';
@@ -17,14 +18,24 @@ export type PendingPhotosDeps = InvoiceDeps & {
   readonly photoOutbox: PhotoOutbox;
 };
 
+/**
+ * Una foto de Nuevo cliente para la bandeja: con su archivo (tomada en este teléfono), con sus archivos ya subidos
+ * (cliente sin guardar, ronda 44) o con ambos.
+ */
+export type NewCustomerPhoto = {
+  readonly photoId: string;
+  readonly file: Blob | null;
+  readonly uploaded?: DraftPhotoFiles | null;
+};
+
 /** Lo que se tomó en Nuevo cliente, listo para la bandeja. */
 export type NewCustomerPhotos = {
-  readonly infoPhotos: readonly { photoId: string; file: Blob }[];
+  readonly infoPhotos: readonly NewCustomerPhoto[];
   readonly invoices: readonly {
     invoiceId: string;
     number: string | null;
     date: LocalDate | null;
-    photos: readonly { photoId: string; file: Blob }[];
+    photos: readonly NewCustomerPhoto[];
   }[];
 };
 
@@ -56,20 +67,21 @@ export async function queueNewCustomerPhotos(
   input: { ownerId: string; customerId: string; photos: NewCustomerPhotos; now: number },
 ): Promise<number> {
   const queued: PendingPhoto[] = [];
-  const add = (photoId: string, file: Blob, target: PendingPhoto['target']) =>
+  const add = ({ photoId, file, uploaded }: NewCustomerPhoto, target: PendingPhoto['target']) =>
     queued.push({
       photoId,
       file,
+      uploaded: uploaded ?? null,
       target,
       ownerId: input.ownerId,
       customerId: input.customerId,
       queuedAt: input.now + queued.length,
       failure: null,
     });
-  for (const photo of input.photos.infoPhotos) add(photo.photoId, photo.file, { type: 'customer_info' });
+  for (const photo of input.photos.infoPhotos) add(photo, { type: 'customer_info' });
   for (const invoice of input.photos.invoices)
     invoice.photos.forEach((photo, i) =>
-      add(photo.photoId, photo.file, {
+      add(photo, {
         type: 'customer_invoice',
         invoiceId: invoice.invoiceId,
         createsInvoice: i === 0,
@@ -92,6 +104,7 @@ async function createInvoice(
     photoId: photo.photoId,
     customerId: photo.customerId,
     file: photo.file,
+    uploaded: photo.uploaded ?? null,
   });
   if (!created.ok) return created;
   // La base pone de fecha el día en que sube; se deja la que quedó escrita al crear el cliente.
@@ -112,11 +125,17 @@ async function uploadOne(deps: PendingPhotosDeps, photo: PendingPhoto): Promise<
       photoId: photo.photoId,
       customerId: photo.customerId,
       file: photo.file,
+      uploaded: photo.uploaded ?? null,
     });
     return added.ok ? ok(undefined) : added;
   }
   const add = () =>
-    addInvoicePhoto(deps, { invoiceId: target.invoiceId, photoId: photo.photoId, file: photo.file });
+    addInvoicePhoto(deps, {
+      invoiceId: target.invoiceId,
+      photoId: photo.photoId,
+      file: photo.file,
+      uploaded: photo.uploaded ?? null,
+    });
   if (target.createsInvoice) {
     const created = await createInvoice(deps, photo, target);
     return !created.ok && created.error.code === COMMON_ERROR_CODES.CONFLICT ? add() : created;

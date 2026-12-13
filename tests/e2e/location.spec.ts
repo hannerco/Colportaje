@@ -66,6 +66,6 @@ test('sin permiso de ubicación el selector abre igual y pide ubicar el pin a ma
   await page.keyboard.press('Escape');
   await expect(picker).toBeHidden();
   await page.getByRole('button', { name: 'Descartar' }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Salir' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Descartar' }).click();
   await expect(page).toHaveURL(/\/clientes$/);
 });

@@ -4,7 +4,7 @@ import type { AppError } from '@/domain/shared/errors';
 import { ok, type Result } from '@/domain/shared/result';
 import type { Instant } from '@/domain/time';
 import type { Connectivity, PhotoRepository, StorageRepository } from '@/repositories';
-import { createPhoto, type PhotoUploadDeps } from '../../photos/upload-photo';
+import { createPhoto, type PhotoSource, type PhotoUploadDeps } from '../../photos/upload-photo';
 import { runMutation } from '../../shared/run-mutation';
 
 const KIND = 'customer_info' as const;
@@ -23,12 +23,13 @@ export type CustomerInfoPhoto = {
  */
 export async function addCustomerInfoPhoto(
   deps: PhotoUploadDeps & { readonly photos: PhotoRepository },
-  input: { photoId: string; customerId: string; file: Blob },
+  input: PhotoSource & { photoId: string; customerId: string },
 ): Promise<Result<{ photoId: string }, AppError>> {
   const created = await createPhoto(deps, {
     photoId: input.photoId,
     kind: KIND,
     file: input.file,
+    uploaded: input.uploaded ?? null,
     customerId: input.customerId,
   });
   return created.ok ? ok({ photoId: input.photoId }) : created;

@@ -2,6 +2,7 @@ import type { AuthRepository } from './auth-repository';
 import type { Connectivity } from './connectivity';
 import type { CopyRepository } from './copy-repository';
 import type { CustomerRepository } from './customer-repository';
+import type { CustomerDraftRepository, LocalDraftStore } from './customer-draft';
 import type { LastPickerPointStore } from './last-picker-point';
 import type { InvoiceRepository } from './invoice-repository';
 import type { MoneyRepository } from './money-repository';
@@ -22,6 +23,12 @@ export type {
   CustomerRepository,
   DiscardSummary,
 } from './customer-repository';
+export type {
+  CustomerDraftRepository,
+  DraftSaveOutcome,
+  LocalCustomerDraft,
+  LocalDraftStore,
+} from './customer-draft';
 export type { InvoiceRepository, UploadedInvoicePhoto } from './invoice-repository';
 export type { OfflineCache } from './offline-cache';
 export type { PaymentRepository } from './payment-repository';
@@ -58,6 +65,10 @@ export interface Repositories {
   readonly storage: StorageRepository;
   /** Fotos que esperan subirse, guardadas en el dispositivo (ADR-0054). */
   readonly photoOutbox: PhotoOutbox;
+  /** Clientes sin guardar en la nube (ronda 44, ADR-0056). */
+  readonly customerDrafts: CustomerDraftRepository;
+  /** Clientes sin guardar en el teléfono, con sus fotos (ronda 44). */
+  readonly localDrafts: LocalDraftStore;
   readonly imageCodec: ImageCodec;
   readonly connectivity: Connectivity;
   readonly offlineCache: OfflineCache;

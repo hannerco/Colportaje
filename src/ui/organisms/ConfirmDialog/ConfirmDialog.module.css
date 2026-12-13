@@ -28,6 +28,11 @@
   outline: none;
 }
 
+/* Ronda 44: la pregunta de «Nuevo cliente» con clientes sin guardar (filas dentro). */
+.dialog[data-wide] {
+  width: var(--dialog-width-wide);
+}
+
 /* R2: hoja inferior a todo el ancho. */
 .dialog[data-shape='sheet'] {
   top: auto;
@@ -66,9 +71,17 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+/* Un texto largo («Continuar con María Fernanda…», ronda 44) no saca los botones de la ventana: bajan de fila y el
+   texto se corta con «…». */
+.actions > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dialog[data-shape='sheet'] .actions {

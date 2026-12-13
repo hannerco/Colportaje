@@ -1,6 +1,6 @@
 # ADR-0056: Clientes sin guardar: lo que se escribe en Nuevo cliente nunca se pierde
 
-**Estado:** Aceptado en reglas (2026-12-08, ronda 44); falta el diseño (FC-21) y programarlo · **Cambia:** ADR-0051 (lo que vive solo en el teléfono y «al salir no queda nada») y BR-CUS-14
+**Estado:** Aceptado y programado (2026-12-08, ronda 44; diseño Prop-16, FC-21) · **Cambia:** ADR-0051 (lo que vive solo en el teléfono y «al salir no queda nada») y BR-CUS-14
 
 ## Contexto
 Desde ADR-0051, todo lo que se escribe en «Nuevo cliente» vive solo en la memoria de la pantalla hasta pulsar «Guardar cliente». Quejas repetidas del campo:
@@ -23,7 +23,7 @@ Preguntar al salir no cubre los dos últimos casos: no hay a quién preguntarle.
 5. **Pueden ser varios, pero la app empuja a terminar.** Al tocar «Nuevo cliente» con un cliente sin guardar, pregunta «Tienes a María sin guardar»: el botón principal es **«Continuar con María»** y hay una forma discreta, **«Crear otro cliente»**, que pregunta otra vez antes de dejarla. Si confirma, María **sigue sin guardar** en la lista y se abre un cliente nuevo en blanco. **"lo que no me gusta es que obligue a guardarlo … que no sea evidente que puedo agregar un nuevo cliente"**; **"María queda guardada aparte"**.
 6. **Descartar es a propósito.** Solo se borra con «Descartar», con confirmación; borra sus datos y sus fotos del teléfono y de la nube. No se borra solo ni caduca.
 7. **«Guardar cliente» no cambia:** guarda cliente, libros, cuota y abonos en una sola transacción y el cliente sin guardar desaparece. Las fotos que ya subieron con el borrador pasan al cliente sin volver a subirse.
-8. **Al cerrar sesión** se borra la copia del teléfono (por si el celular es compartido); la de la nube sigue y vuelve al entrar.
+8. **Al cerrar sesión** se borra del teléfono lo que ya está en la nube (por si el celular es compartido); vuelve al entrar. Lo escrito sin señal que aún no subió se queda oculto, a nombre de su dueño, hasta que vuelva a entrar y suba (borrarlo sería perderlo); otra persona que entre no lo ve (DECISION-LOG ronda 44 (9)).
 
 ## Alternativas descartadas
 - **Solo preguntar al salir (incluido el «atrás» de Android).** No cubre cerrar la app ni que Android la cierre al abrir la cámara.
@@ -32,8 +32,14 @@ Preguntar al salir no cubre los dos últimos casos: no hay a quién preguntarle.
 - **Que cuente como cliente** (en el total, con sus libros y su cuota). Si se descarta, habría que devolver libros y dinero, y las cuentas se descuadrarían mientras tanto.
 - **Uno solo, obligando a terminarlo o descartarlo.** El dueño no quiere obligar.
 
+## Cómo quedó programado
+- **Nube:** tabla `customer_draft` (RLS por dueño) y `save_customer_draft(id, data, edited_at)`, que devuelve `saved`, `stale` (en la nube hay algo más nuevo) o `customer` (ya se guardó; no se revive). `save_new_customer` borra el borrador en la misma transacción.
+- **Teléfono:** `LocalDraftStore` en IndexedDB (`colportor-customer-drafts` y `colportor-customer-draft-photos`, fotos como bytes, escritura atómica y memoria si IndexedDB no responde).
+- **Sincronización** (`syncDrafts`, motor `CustomerDraftsProvider`): borra los descartados, sube las fotos a su ruta definitiva (`{dueño}/{tipo}/{foto}`, la misma que tendrán en la ficha), sube lo escrito y baja lo de otros equipos. Corre al abrir la app, al volver la señal, al volver a la app, al entrar y 1,5 s después de cada cambio, sin dos pestañas a la vez.
+- **Al guardar,** las fotos pasan a la bandeja (ADR-0054). La bandeja acepta fotos ya subidas (`uploaded`), que solo se registran, sin volver a subirlas.
+- **Pantallas** (Prop-16): `UnsavedCustomers` arriba de la lista (celular A: filas que se deslizan; escritorio B: bloque punteado con basurita); `NewCustomerQuestion` al tocar «Nuevo cliente» desde cualquier lugar (`NewCustomerGateProvider`); la señal de guardado en la ficha (`SaveSignal`).
+
 ## Consecuencias
-- Falta el **diseño** (FC-21): la fila «sin guardar» en Clientes (celular y escritorio), la pregunta al tocar «Nuevo cliente» y la segunda confirmación, y cómo se ve que se está guardando solo. Se programa después de diseñarlo.
 - La cuota inicial que el colportor ya recibió no aparece en Dinero hasta guardar el cliente; la fila «sin guardar» en Clientes es lo que lo recuerda.
 - Un mismo libro puede estar en dos clientes sin guardar; el primero que se guarda se lo lleva.
 - Necesita una tabla nueva con RLS (`customer_draft`: dueño, datos, última edición), una carpeta de fotos de borradores en Storage y una cola en el teléfono que sube los cambios al volver la señal, sobre la misma idea de la bandeja de fotos (ADR-0054).

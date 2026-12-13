@@ -77,6 +77,11 @@ export function usePendingPhotos(customerId: string): CustomerPendingPhotos & {
   return { ...pendingPhotosOf(state, customerId), retry: runner.retry, discard: runner.discard };
 }
 
+/** Pone a andar la bandeja (p. ej. cuando los clientes sin guardar le entregaron fotos, ronda 44). */
+export function useRunPendingPhotos(): () => Promise<void> {
+  return useRunner().run;
+}
+
 /** Pone en la bandeja las fotos de un cliente recién guardado y empieza a subirlas. */
 export function useQueueNewCustomerPhotos(): (input: {
   customerId: string;

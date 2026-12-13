@@ -1,4 +1,4 @@
-import { photoPaths, type PhotoKind } from '@/domain/photo';
+import { PHOTO_ERROR_CODES, photoPaths, type PhotoKind } from '@/domain/photo';
 import { appError, COMMON_ERROR_CODES, type AppError } from '@/domain/shared/errors';
 import { err, ok, type Result } from '@/domain/shared/result';
 import type {
@@ -52,12 +52,28 @@ export async function uploadPhotoFiles(
   });
 }
 
+/**
+ * De dónde salen los archivos de una foto: el archivo, que se comprime y se sube ahora; o archivos que ya están en
+ * Storage (subidos con un cliente sin guardar, ronda 44), que no se vuelven a subir.
+ */
+export type PhotoSource = { readonly file: Blob | null; readonly uploaded?: UploadedPhotoFiles | null };
+
+/** Los archivos de la foto: los ya subidos o los que se suben ahora. Sin ninguno de los dos, `IMAGE_UNREADABLE`. */
+export async function photoFiles(
+  deps: PhotoUploadDeps,
+  input: PhotoSource & { photoId: string; kind: PhotoKind },
+): Promise<Result<UploadedPhotoFiles, AppError>> {
+  if (input.uploaded) return ok(input.uploaded);
+  if (!input.file) return err(appError(PHOTO_ERROR_CODES.IMAGE_UNREADABLE));
+  return uploadPhotoFiles(deps, { photoId: input.photoId, kind: input.kind, file: input.file });
+}
+
 /** Flujo genérico completo: subir archivos y, solo si ambas subidas terminan, crear la fila `photo` (R4). */
 export async function createPhoto(
   deps: PhotoUploadDeps & { readonly photos: PhotoRepository },
-  input: { photoId: string; kind: PhotoKind; file: Blob; customerId?: string },
+  input: PhotoSource & { photoId: string; kind: PhotoKind; customerId?: string },
 ): Promise<Result<UploadedPhotoFiles, AppError>> {
-  const files = await uploadPhotoFiles(deps, input);
+  const files = await photoFiles(deps, input);
   if (!files.ok) return files;
   const created = await deps.photos.create({
     id: input.photoId,

@@ -1,0 +1,97 @@
+/* La pregunta al tocar «Nuevo cliente» con clientes sin guardar (ronda 44, Prop-16). */
+
+/* Celular: el más reciente, con la marca de borrador. */
+.latest {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.draftAvatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--size-avatar-lg);
+  height: var(--size-avatar-lg);
+  border: var(--border-draft);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-2);
+}
+
+.lines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  color: var(--color-text);
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+.name[data-unnamed],
+.itemName[data-unnamed] {
+  color: var(--color-text-2);
+}
+
+.detail {
+  overflow: hidden;
+  color: var(--color-text-2);
+  font-size: var(--text-secondary);
+  font-variant-numeric: var(--font-numeric);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Escritorio: recuadro punteado; el más reciente grande y los demás pequeños, con su «Continuar». */
+.box {
+  padding: 0 var(--space-3);
+  border: var(--border-draft);
+  border-radius: var(--radius-lg);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-data-row);
+  border-top: 1px solid var(--color-line);
+}
+
+.item[data-first] {
+  min-height: var(--size-list-row);
+  border-top-color: transparent;
+}
+
+.itemName {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item[data-first] .itemName {
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+.continue {
+  flex: none;
+  color: var(--color-accent-text);
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+
+.continue:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 3px solid var(--color-ring);
+}

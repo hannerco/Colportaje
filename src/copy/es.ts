@@ -611,6 +611,64 @@ export const copy = {
       archived: 'Restaura el cliente para agregarle libros.',
     },
     /** Nuevo cliente, ficha viva (HU-PAN-CLI-03, diseño «3 · Crear cliente» y «4 · vacía»). */
+    /** Clientes sin guardar (ronda 44, ADR-0056, BR-CUS-18). Sin nombre se habla de «este cliente». */
+    unsaved: {
+      group: 'Sin guardar',
+      noName: 'Sin nombre',
+      continue: 'Continuar',
+      /** La fila entera continúa el cliente: «Continuar con María Gómez, sin guardar». */
+      rowLabel: (name: string | null) =>
+        name ? `Continuar con ${name}, sin guardar` : 'Continuar este cliente, sin guardar',
+      books: (n: number, total: string) => `${n === 1 ? '1 libro' : `${n} libros`} · ${total}`,
+      ago: {
+        now: 'ahora',
+        minutes: (n: number) => `hace ${n} min`,
+        hours: (n: number) => `hace ${n} h`,
+        yesterday: 'ayer',
+        days: (n: number) => `hace ${n} días`,
+      },
+      question: {
+        title: (n: number) =>
+          n === 1 ? 'Tienes un cliente sin guardar' : `Tienes ${n} clientes sin guardar`,
+        continueWith: (firstName: string | null) => (firstName ? `Continuar con ${firstName}` : 'Continuar'),
+        createAnother: 'Crear otro cliente',
+      },
+      another: {
+        title: (firstName: string | null) =>
+          firstName
+            ? `¿Dejar a ${firstName} sin guardar y crear otro cliente?`
+            : '¿Dejar este cliente sin guardar y crear otro cliente?',
+        confirm: 'Crear otro cliente',
+        back: 'Volver',
+      },
+      discard: {
+        title: (firstName: string | null) =>
+          firstName ? `¿Descartar a ${firstName}?` : '¿Descartar este cliente?',
+        message: 'Se borra lo que escribiste y sus fotos.',
+        confirm: 'Descartar',
+        cancel: 'Cancelar',
+        /** El botón de la fila (basurita en escritorio, el de deslizar en celular). */
+        label: (name: string | null) => (name ? `Descartar a ${name}` : 'Descartar este cliente'),
+      },
+      /** Aviso al salir de la ficha (no pregunta). */
+      left: (firstName: string | null) =>
+        firstName ? `${firstName} quedó sin guardar` : 'El cliente quedó sin guardar',
+      /** Señal de guardado de la ficha: en celular, junto al título; en escritorio, píldora junto al nombre. */
+      status: {
+        mobile: { saving: 'Guardando…', saved: 'Guardado', local: 'En este teléfono' },
+        desktop: {
+          saving: 'Sin guardar · guardando…',
+          saved: 'Sin guardar',
+          local: 'Sin guardar · en este equipo',
+        },
+        label: {
+          saving: 'Sin guardar, guardando',
+          saved: 'Sin guardar, guardado en la nube',
+          localMobile: 'Sin guardar, sin señal: guardado en este teléfono',
+          localDesktop: 'Sin guardar, sin señal: guardado en este equipo',
+        },
+      },
+    },
     create: {
       title: 'Nuevo cliente',
       name: 'Nombre del cliente',

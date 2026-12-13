@@ -1,11 +1,13 @@
 import { canvasImageCodec } from '@/adapters/browser/canvas-image-codec';
 import { browserConnectivity } from '@/adapters/browser/connectivity';
 import { createLastPickerPointStore } from '@/adapters/browser/last-picker-point';
+import { createIndexedDbLocalDrafts } from '@/adapters/browser/local-drafts';
 import { createIndexedDbPhotoOutbox } from '@/adapters/browser/photo-outbox';
 import { offlineCacheFrom } from '@/adapters/browser/query-persister';
 import { createSupabaseAuthRepository } from '@/adapters/supabase/auth-repository';
 import { createSupabaseBrowserClient, type AppSupabaseClient } from '@/adapters/supabase/client';
 import { createSupabaseCopyRepository } from '@/adapters/supabase/copy-repository';
+import { createSupabaseCustomerDraftRepository } from '@/adapters/supabase/customer-draft-repository';
 import { createSupabaseCustomerRepository } from '@/adapters/supabase/customer-repository';
 import { createSupabaseInvoiceRepository } from '@/adapters/supabase/invoice-repository';
 import { createSupabaseMoneyRepository } from '@/adapters/supabase/money-repository';
@@ -37,6 +39,8 @@ export function createAppRepositories(persister: Persister): Repositories {
     photos: createSupabasePhotoRepository(getClient),
     storage: createSupabaseStorageRepository(getClient),
     photoOutbox: createIndexedDbPhotoOutbox(),
+    customerDrafts: createSupabaseCustomerDraftRepository(getClient),
+    localDrafts: createIndexedDbLocalDrafts(),
     imageCodec: canvasImageCodec,
     connectivity: browserConnectivity,
     offlineCache: offlineCacheFrom(persister),

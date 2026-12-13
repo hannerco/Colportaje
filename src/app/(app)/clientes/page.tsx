@@ -3,13 +3,18 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useMemo } from 'react';
 import { copy } from '@/copy/es';
+import { draftMatches } from '@/domain/customer-draft';
 import type { CustomerListParams } from '@/domain/customer-list';
 import {
   CustomerListScreen,
   customerListParamsFromUrl,
   customerListParamsToUrl,
+  useCustomerDraftActions,
+  useCustomerDrafts,
   useCustomerList,
+  useStartNewCustomer,
 } from '@/features/customers';
+import { systemClock } from '@/lib/clock';
 import { ROUTES, useAppShell } from '@/features/shell';
 import { readStoredDetailWindowMode } from '@/ui/organisms/DetailWindow';
 import { usePlatform } from '@/ui/platform';
@@ -35,6 +40,14 @@ function CustomersRoute() {
   );
   const list = useCustomerList(params);
   const selectedId = searchParams.get(OPEN) ?? undefined;
+  // Ronda 44: los clientes sin guardar van arriba (solo en Todos y al buscar); no cuentan en nada.
+  const { drafts } = useCustomerDrafts();
+  const draftActions = useCustomerDraftActions();
+  const startNewCustomer = useStartNewCustomer();
+  const visibleDrafts = useMemo(
+    () => (params.search ? drafts.filter((draft) => draftMatches(draft, params.search!)) : drafts),
+    [drafts, params.search],
+  );
 
   const urlFor = useCallback(
     (next: CustomerListParams, open: string | undefined) => {
@@ -77,7 +90,14 @@ function CustomersRoute() {
           ? router.push(ROUTES.customer(id))
           : select(id)
       }
-      onNewCustomer={(name) => router.push(name ? ROUTES.newCustomerNamed(name) : ROUTES.newCustomer)}
+      onNewCustomer={startNewCustomer}
+      unsaved={{
+        drafts: visibleDrafts,
+        now: systemClock.now(),
+        continueHref: ROUTES.continueCustomerDraft,
+        onContinue: (id) => navigate(ROUTES.continueCustomerDraft(id)),
+        onDiscard: draftActions.discard,
+      }}
       detail={
         selectedId && platform === 'desktop' ? (
           <CustomerDetailContainer

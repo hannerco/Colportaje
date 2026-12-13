@@ -19,6 +19,11 @@ export type ListTemplateProps = {
   viewBar: ViewBarProps;
   /** Franja de sin conexión, arriba de la lista (R4). */
   banner?: ReactNode;
+  /**
+   * Lo que va arriba de la lista en cualquier estado (vacía o sin resultados también): p. ej. los clientes sin guardar
+   * (ronda 44).
+   */
+  preface?: ReactNode;
   /** Qué se pinta en lugar de la lista (R4). */
   state?: ListState;
   /** Textos del estado actual (los pone la pantalla desde `copy/es.ts`). */
@@ -51,6 +56,7 @@ export function ListTemplate({
   sections,
   viewBar,
   banner,
+  preface,
   state = 'ready',
   emptyState,
   skeleton,
@@ -125,6 +131,7 @@ export function ListTemplate({
         </div>
         <div ref={list} className={styles.list}>
           {banner}
+          {preface}
           {state === 'loading' && skeleton ? skeleton : empty ? <EmptyState {...empty} /> : children}
         </div>
       </main>

@@ -3,8 +3,6 @@
 // Los libros se agregan con HU-PAN-CLI-04; aquí la ficha nueva lleva nombre, teléfono y cuota inicial.
 import { expect, test, type Page } from '@playwright/test';
 
-const isMobile = (page: Page) => page.viewportSize()!.width < 768;
-
 test('flujo 3: «Guardar cliente» guarda todo de una vez y lleva a su ficha', async ({ page }, testInfo) => {
   const name = `Lucía Fernanda Mejía ${testInfo.project.name}`;
   await page.goto('/clientes/nuevo');
@@ -34,43 +32,93 @@ test('flujo 3: «Guardar cliente» guarda todo de una vez y lleva a su ficha', a
   await expect(page.getByText('Efectivo').first()).toBeVisible();
 });
 
-test('#57: salir sin guardar no deja nada y vuelve a Clientes', async ({ page }, testInfo) => {
-  const name = `Descartado ${testInfo.project.name} ${Date.now()}`;
-  await page.goto('/clientes/nuevo');
+/** «Nuevo cliente» de la lista: el botón flotante en móvil; el del encabezado en escritorio. */
+const newCustomerButton = (page: Page) =>
+  page.viewportSize()!.width < 768
+    ? page.getByRole('button', { name: 'Nuevo cliente' }).last()
+    : page.getByRole('main').getByRole('button', { name: 'Nuevo cliente' }).first();
+const unsavedSection = (page: Page) =>
+  page.locator('section').filter({ has: page.getByRole('heading', { name: 'Sin guardar' }) });
+
+test('ronda 44: lo escrito queda sin guardar; salir no pregunta, sobrevive a cerrar la app y se continúa', async ({
+  page,
+}, testInfo) => {
+  const first = `Marina${testInfo.project.name}${Date.now()}`;
+  const name = `${first} Gómez`;
+  await page.goto('/clientes');
+  await newCustomerButton(page).click();
+  await expect(page).toHaveURL(/\/clientes\/nuevo$/);
   await page.getByLabel('Nombre del cliente').fill(name);
-  // Con nombre ya se puede guardar, pero el cliente aún no existe.
-  await expect(page.getByRole('button', { name: 'Guardar cliente' })).not.toHaveAttribute(
-    'aria-disabled',
-    'true',
-  );
+  await page.getByLabel('Teléfono').fill('310 555 0123');
+  // Se guarda solo (en el teléfono y en la nube) y la dirección pasa a ser la del borrador.
+  await expect(page.getByRole('status', { name: 'Sin guardar, guardado en la nube' })).toBeVisible();
+  await expect(page).toHaveURL(/\/clientes\/nuevo\?borrador=[0-9a-f-]+$/);
 
-  await page.getByRole('button', { name: 'Descartar' }).click();
-  const dialog = page.getByRole('alertdialog');
-  await expect(dialog).toContainText('¿Salir sin guardar?');
-  await dialog.getByRole('button', { name: 'Salir' }).click();
+  // Se cierra la app (o Android la cierra al abrir la cámara): al volver, todo sigue escrito.
+  await page.reload();
+  await expect(page.getByLabel('Nombre del cliente')).toHaveValue(name);
+  await expect(page.getByLabel('Teléfono')).toHaveValue('310 555 0123');
+
+  // «Atrás» del celular: sale sin preguntar y avisa.
+  await page.goBack();
   await expect(page).toHaveURL(/\/clientes$/);
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(page.getByText(`${first} quedó sin guardar`)).toBeVisible();
+  await expect(unsavedSection(page)).toContainText(name);
+  await expect(unsavedSection(page)).toContainText('310 555 0123');
 
-  // Nunca existió: no aparece en ninguna lectura.
-  await page.goto(`/clientes?q=${encodeURIComponent(name)}`);
-  await expect(page.getByText(`Nadie coincide con «${name}»`)).toBeVisible();
+  // «Nuevo cliente» pregunta primero; «Crear otro cliente» pregunta otra vez y abre uno en blanco.
+  await newCustomerButton(page).click();
+  const question = page.getByRole('alertdialog', { name: 'Tienes un cliente sin guardar' });
+  await expect(question).toContainText(name);
+  await question.getByRole('button', { name: 'Crear otro cliente' }).click();
+  const again = page.getByRole('alertdialog', {
+    name: `¿Dejar a ${first} sin guardar y crear otro cliente?`,
+  });
+  await again.getByRole('button', { name: 'Crear otro cliente' }).click();
+  await expect(page).toHaveURL(/\/clientes\/nuevo\?otro=1$/);
+  await expect(page.getByLabel('Nombre del cliente')).toHaveValue('');
+
+  // Volver y continuar el que quedó: trae todo lo escrito.
+  await page.goto('/clientes');
+  await newCustomerButton(page).click();
+  await page
+    .getByRole('alertdialog', { name: 'Tienes un cliente sin guardar' })
+    .getByRole('button', { name: `Continuar con ${first}` })
+    .click();
+  await expect(page.getByLabel('Nombre del cliente')).toHaveValue(name);
+
+  // «Descartar» pregunta y lo borra: ya no aparece en Clientes.
+  await page.getByRole('button', { name: 'Descartar' }).click();
+  const discard = page.getByRole('alertdialog', { name: `¿Descartar a ${first}?` });
+  await expect(discard).toContainText('Se borra lo que escribiste y sus fotos.');
+  await discard.getByRole('button', { name: 'Descartar' }).click();
+  await expect(page).toHaveURL(/\/clientes$/);
+  await expect(unsavedSection(page)).toHaveCount(0);
 });
 
-test('#57: salir por la navegación con un cliente a medias pregunta antes', async ({ page }, testInfo) => {
-  test.skip(isMobile(page), 'En móvil la ficha nueva va sin la barra de navegación.');
+test('ronda 44: al guardar un cliente sin guardar, deja de estar «Sin guardar» y existe como cliente', async ({
+  page,
+}, testInfo) => {
+  const name = `Guardada${testInfo.project.name}${Date.now()}`;
   await page.goto('/clientes/nuevo');
-  await page.getByLabel('Nombre del cliente').fill(`A medias ${testInfo.project.name} ${Date.now()}`);
-  await expect(page.getByRole('button', { name: 'Guardar cliente' })).not.toHaveAttribute(
-    'aria-disabled',
-    'true',
-  );
-  await page
-    .getByRole('navigation', { name: 'Principal' })
-    .getByRole('link', { name: 'Inventario', exact: true })
+  await page.getByLabel('Nombre del cliente').fill(name);
+  await expect(page.getByRole('status', { name: 'Sin guardar, guardado en la nube' })).toBeVisible();
+  await page.goto('/clientes');
+  await expect(unsavedSection(page)).toContainText(name);
+  await unsavedSection(page)
+    .getByRole('link')
+    .filter({ hasText: name })
+    .or(unsavedSection(page).getByRole('link', { name: `Continuar con ${name}, sin guardar` }))
+    .first()
     .click();
-  const dialog = page.getByRole('alertdialog');
-  await expect(dialog).toContainText('¿Salir sin guardar?');
-  await dialog.getByRole('button', { name: 'Salir' }).click();
-  await expect(page).toHaveURL(/\/inventario$/);
+  await expect(page.getByLabel('Nombre del cliente')).toHaveValue(name);
+  await page.getByRole('button', { name: 'Guardar cliente' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Guardar cliente' }).click();
+  await expect(page).toHaveURL(/\/clientes\/[0-9a-f-]+$/);
+  await page.goto(`/clientes?q=${encodeURIComponent(name)}`);
+  await expect(unsavedSection(page)).toHaveCount(0);
+  await expect(page.getByRole('main').getByText(name).first()).toBeVisible();
 });
 
 /** Una imagen PNG de 1×1 para la factura. */

@@ -26,11 +26,13 @@ export type AppShellProviderProps = {
   pathname: string;
   /** Navega sin recargar (la del enrutador). */
   navigate: (href: string) => void;
+  /** «Nuevo cliente» de la navegación; sin valor, abre la ruta (ronda 44: la pone quien pregunta por los sin guardar). */
+  onNewCustomer?: () => void;
   children: ReactNode;
 };
 
 /** Armazón de las rutas `(app)` (HU-PAN-BASE-01): navegación, cuenta y estado de conexión para toda pantalla. */
-export function AppShellProvider({ pathname, navigate, children }: AppShellProviderProps) {
+export function AppShellProvider({ pathname, navigate, onNewCustomer, children }: AppShellProviderProps) {
   const { online } = useConnection();
   const profile = useCurrentProfile();
   const accountName = profile.data?.fullName ?? '';
@@ -45,7 +47,7 @@ export function AppShellProvider({ pathname, navigate, children }: AppShellProvi
         items: appNavItems(isAdmin),
         hrefs: NAV_HREFS,
         account: { name: accountName },
-        onNewCustomer: () => navigate(ROUTES.newCustomer),
+        onNewCustomer: onNewCustomer ?? (() => navigate(ROUTES.newCustomer)),
         newCustomerDisabled: !online,
         onNavigate: navigate,
       },
@@ -53,7 +55,7 @@ export function AppShellProvider({ pathname, navigate, children }: AppShellProvi
       offlineBanner: online ? null : <Banner tone="offline" />,
       navigate,
     }),
-    [pathname, navigate, accountName, isAdmin, online],
+    [pathname, navigate, onNewCustomer, accountName, isAdmin, online],
   );
   return <AppShellContext.Provider value={value}>{children}</AppShellContext.Provider>;
 }

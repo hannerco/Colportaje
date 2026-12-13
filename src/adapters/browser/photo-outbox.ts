@@ -9,17 +9,17 @@ const STORE_NAME = 'photos';
  * El archivo se guarda como bytes y no como `Blob`: Safari del iPhone ha perdido `Blob` guardados en IndexedDB al
  * reabrir la app (los entrega ilegibles); los bytes no tienen ese problema.
  */
-type StoredPhoto = Omit<PendingPhoto, 'file'> & { readonly bytes: ArrayBuffer; readonly type: string };
+type StoredPhoto = Omit<PendingPhoto, 'file'> & { readonly bytes: ArrayBuffer | null; readonly type: string };
 
 const toStored = async ({ file, ...photo }: PendingPhoto): Promise<StoredPhoto> => ({
   ...photo,
-  bytes: await file.arrayBuffer(),
-  type: file.type,
+  bytes: file ? await file.arrayBuffer() : null,
+  type: file?.type ?? '',
 });
 
 const fromStored = ({ bytes, type, ...photo }: StoredPhoto): PendingPhoto => ({
   ...photo,
-  file: new Blob([bytes], { type }),
+  file: bytes ? new Blob([bytes], { type }) : null,
 });
 
 /**

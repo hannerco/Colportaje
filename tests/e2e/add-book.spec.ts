@@ -40,7 +40,7 @@ test('agregar un libro en la ficha nueva, ajustar su precio y quitarlo (CA-1, CA
 
   // Salir sin guardar: el cliente nunca existió.
   await page.getByRole('button', { name: 'Descartar' }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Salir' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Descartar' }).click();
   await expect(page).toHaveURL(/\/clientes$/);
 });
 

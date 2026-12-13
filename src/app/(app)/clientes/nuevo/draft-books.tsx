@@ -2,14 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import type { AssignableCopy } from '@/domain/assignable-copies';
-import type { COP } from '@/domain/money';
+import type { DraftBook } from '@/domain/customer-draft';
 import type { LocalDate } from '@/domain/time';
 import { AddBookSheet, useAssignableCopies } from '@/features/customers';
 import { ROUTES, useAppShell } from '@/features/shell';
 
-/** Un libro elegido para el cliente nuevo: sigue En físico hasta guardar (ronda 35, #57). */
-export type DraftBook = AssignableCopy & { readonly agreedPrice: COP | null; readonly soldOn: LocalDate };
+/** Un libro elegido para el cliente nuevo: sigue En físico hasta guardar (ronda 35, #57; ronda 44). */
+export type { DraftBook } from '@/domain/customer-draft';
 
 type Props = {
   books: readonly DraftBook[];
