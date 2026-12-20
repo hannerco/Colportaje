@@ -97,6 +97,20 @@ describe('buildPaymentsListView (HU-DIN-03)', () => {
     expect(view(payments, { overdueOnly: true }).rows).toHaveLength(4);
   });
 
+  it('ronda 43: un abono por cobrar de hoy se marca para decir «Hoy»; uno cobrado hoy no', () => {
+    const payments = [
+      scheduled('2026-11-05'),
+      scheduled('2026-11-06'),
+      collected('2026-11-05', 'cash', { dueDate: localDate('2026-11-05') }),
+    ];
+    const v = view(payments);
+    expect(v.rows.map((r) => [r.status, r.agreedDate, r.isDueToday, r.isOverdue])).toEqual([
+      ['scheduled', '2026-11-06', false, false],
+      ['scheduled', '2026-11-05', true, false],
+      ['collected', '2026-11-05', false, false],
+    ]);
+  });
+
   it('CA-3 / R4: la cuota inicial muestra como acordado su valor y fecha reales', () => {
     const down = base({
       kind: 'down_payment',

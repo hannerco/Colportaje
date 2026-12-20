@@ -36,6 +36,8 @@ const d = copy.payments.detail;
 const cop = (amount: number | null) => (amount === null ? copy.ui.listRow.empty : formatCOP(amount));
 const day = (date: Parameters<typeof formatDate>[0] | null) =>
   date === null ? copy.ui.listRow.empty : formatDate(date);
+/** La fecha acordada: «Hoy» si el abono por cobrar es de hoy (ronda 43, BR-DEP-11). */
+const agreedDay = (row: PaymentsListRow) => (row.isDueToday ? t.dueToday : day(row.agreedDate));
 /** El estado que se ve: Vencido es una marca derivada del abono por cobrar (BR-PAY-08). */
 const statusOf = (row: PaymentsListRow) => (row.isOverdue ? 'overdue' : row.status);
 
@@ -128,7 +130,7 @@ export function PaymentsTable({
             </td>
             <td className={styles.end}>{cop(row.agreedAmount)}</td>
             <td>
-              {day(row.agreedDate)}
+              {agreedDay(row)}
               {row.isOverdue && <span className={styles.overdue}>{t.overdue(row.overdueDays)}</span>}
             </td>
             <td>
@@ -245,7 +247,7 @@ function MobileRow({ row, href }: { row: PaymentsListRow; href: string }) {
         </span>
       </span>
       <span className={styles.mobileDate} data-overdue={row.isOverdue || undefined}>
-        <span>{day(row.paidAt ?? row.agreedDate)}</span>
+        <span>{row.paidAt ? day(row.paidAt) : agreedDay(row)}</span>
         {row.isOverdue && <span>{t.overdue(row.overdueDays)}</span>}
       </span>
     </a>

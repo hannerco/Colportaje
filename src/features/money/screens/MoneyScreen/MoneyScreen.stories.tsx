@@ -43,7 +43,8 @@ const payment = (id: string, customerId: string, patch: Partial<ListPayment>): L
 /** Abonos del lienzo: vencidos, por cobrar, cobrados (efectivo y transferencia), entregados y uno cancelado. */
 const PAYMENTS: ListPayment[] = [
   payment('p1', 'c1', { dueDate: localDate('2026-10-20'), agreedAmount: 40000 }),
-  payment('p2', 'c2', { dueDate: localDate('2026-11-10'), agreedAmount: 30000 }),
+  // De hoy: la lista dice «Hoy» (ronda 43).
+  payment('p2', 'c2', { dueDate: TODAY, agreedAmount: 30000 }),
   payment('p3', 'c3', { dueDate: localDate('2026-11-18'), agreedAmount: 25000 }),
   payment('p4', 'c1', {
     status: 'collected',
@@ -212,6 +213,12 @@ export const PorCobrar: Story = {
     for (const frame of frames(canvasElement)) {
       expect(frame.textContent).toContain('Programado');
       expect(frame.textContent).toContain('Sin programar $200.000 · 2 clientes');
+      // El abono de hoy dice «Hoy», no 04/11/2026 (ronda 43).
+      // Escritorio: la fila de la tabla; celular: el enlace de la fila.
+      const name = within(frame).getByText('Jorge Iván Ospina');
+      const row = (name.closest('tr') ?? name.closest('a'))!;
+      expect(row.textContent).toContain('Hoy');
+      expect(frame.textContent).not.toContain('04/11/2026');
       // La más antigua primero.
       expect(frame.textContent!.indexOf('María Camila Henao')).toBeLessThan(
         frame.textContent!.indexOf('Jorge Iván Ospina'),

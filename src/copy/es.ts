@@ -1381,6 +1381,8 @@ export const copy = {
       methods: { cash: 'Efectivo', transfer: 'Transferencia' },
       overdueOnly: 'Solo vencidos',
       overdueChip: 'Vencidos',
+      /** Fecha acordada de un abono por cobrar de hoy (ronda 43). */
+      dueToday: 'Hoy',
       sort: {
         agreed_date: 'Fecha acordada',
         paid_date: 'Fecha real',
