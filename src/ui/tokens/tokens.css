@@ -389,12 +389,18 @@
   --size-map-pin-height: 46px;
   --size-map-pin-shadow: 10px;
   --size-swipe-action: 92px; /* acción detrás de una fila que se desliza (HU-PAN-INV-01) */
-  --size-stocktake-count: 160px; /* columnas Vendidos y En inventario de Hacer inventario (Prop-13) */
-  --size-stocktake-total: 140px; /* columna Total */
-  --size-stocktake-mark: 26px; /* marca de perdido o novedad en la celda */
-  --size-stocktake-total-row: 72px; /* fila de total, con las dos cifras */
-  --size-stocktake-count-mobile: 64px; /* en el celular: columnas Vendidos y En inventario */
-  --size-stocktake-total-mobile: 44px; /* en el celular: columna Total */
+  /* Hacer inventario (lienzo «HacerInventario» y «HacerInventarioMovil», propuesta 19, 20/12/2026) */
+  --size-stocktake-count: 150px; /* columnas Vendidos y En inventario (escritorio) */
+  --size-stocktake-total: 120px; /* columna Total (escritorio) */
+  --size-stocktake-row: 56px; /* alto mínimo de una fila (escritorio) */
+  --size-stocktake-split: 40px; /* rectángulo partido Vendidos | En inventario de cada fila (escritorio) */
+  --size-stocktake-split-mobile: 36px;
+  --size-stocktake-sum: 64px; /* rectángulo grande de los totales (escritorio) */
+  --size-stocktake-sum-mobile: 58px;
+  --size-stocktake-bar: 92px; /* barra de totales flotante (escritorio) */
+  --size-stocktake-mark: 26px; /* marca de perdido o novedad (escritorio) */
+  --size-stocktake-mark-mobile: 24px; /* dentro de su mitad del rectángulo (celular) */
+  --size-stocktake-mark-offset: 24px; /* la marca sale del rectángulo hacia la columna vecina (escritorio) */
 }
 
 /* ─── Por plataforma · escritorio ───────────────────────────────────────────────────────────────── */

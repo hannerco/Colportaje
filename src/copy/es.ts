@@ -1617,7 +1617,19 @@ export const copy = {
     seeFlaggedLabel: 'Ver los libros con novedad',
     tableLabel: 'Libros por título',
     columns: { title: 'Título', sold: 'Vendidos', onHand: 'En inventario', total: 'Total' },
-    totalRow: 'Total',
+    /** Franja de sin conexión con la hora de los últimos datos (lienzo «Sin conexión»; en el celular, más corta). */
+    offlineSince: (time: string, mobile: boolean) =>
+      mobile ? `Sin conexión · datos de las ${time}` : `Sin conexión · estás viendo los datos de las ${time}`,
+    /** Barra de totales (escritorio) o tarjeta de totales (celular). */
+    totalsLabel: 'Totales',
+    /** Lo que muestran los totales mientras carga. */
+    pending: '–',
+    /** En el celular, junto al título. */
+    rowTotal: (n: number) => `Total ${n}`,
+    /** Etiquetas del rectángulo partido en el celular (y nombre de cada mitad para el lector). */
+    soldOne: 'vendido',
+    soldMany: 'vendidos',
+    onHandLabel: 'en inventario',
     openCopies: (name: string) => `Ver ejemplares de ${name}`,
     /** Marca en la celda de Vendidos (BR-COPY-14). */
     lostMark: (n: number) =>

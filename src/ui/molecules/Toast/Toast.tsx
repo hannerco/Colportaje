@@ -5,12 +5,14 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
   type FocusEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { Icon } from '../../icons';
 import { createDismissTimer, type DismissTimer } from './dismiss-timer';
@@ -158,11 +160,13 @@ export function ToastProvider({ durationMs, children }: ToastProviderProps) {
     setCurrent({ id: nextId.current, options });
   }, []);
   const value = useMemo(() => ({ show, dismiss }), [show, dismiss]);
+  const viewport = useRef<HTMLDivElement>(null);
+  useFabLift(viewport, current !== null);
 
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className={styles.viewport} role="status" aria-live="polite">
+      <div ref={viewport} className={styles.viewport} role="status" aria-live="polite">
         {current && (
           <Toast
             key={current.id}
@@ -175,6 +179,29 @@ export function ToastProvider({ durationMs, children }: ToastProviderProps) {
       </div>
     </ToastContext.Provider>
   );
+}
+
+/**
+ * Ronda 45 (Hacer inventario, propuesta 19; revisa #89): en el celular, mientras se ve un aviso, el botón flotante sube
+ * por encima de él. El aviso dice su alto en `--toast-lift`, que el botón suma a su distancia del borde de abajo.
+ */
+function useFabLift(viewport: RefObject<HTMLDivElement | null>, visible: boolean) {
+  useLayoutEffect(() => {
+    const element = viewport.current;
+    if (!visible || !element) return;
+    const root = document.documentElement.style;
+    const update = () =>
+      element.offsetHeight > 0
+        ? root.setProperty('--toast-lift', `calc(${element.offsetHeight}px + var(--space-3))`)
+        : root.removeProperty('--toast-lift');
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.removeProperty('--toast-lift');
+    };
+  }, [viewport, visible]);
 }
 
 /** Muestra avisos desde cualquier pantalla. Necesita `ToastProvider` arriba. */

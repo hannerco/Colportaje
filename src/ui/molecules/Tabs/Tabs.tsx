@@ -24,6 +24,11 @@ export type TabsProps = {
   variant?: 'pills' | 'segmented';
   /** Ancho (`ancho`) en px. Por defecto, el de su contenido en óvalos y el 100 % en segmento. */
   width?: number | 'auto';
+  /**
+   * Segmento redondo: el carril y las opciones en óvalo, como los óvalos pero a partes iguales (selector de Hacer
+   * inventario en el celular, propuesta 19). Solo cambia el segmento; los óvalos ya son redondos.
+   */
+  round?: boolean;
   /** Nombre del grupo, p. ej. «Vistas de clientes». */
   'aria-label': string;
   className?: string;
@@ -39,6 +44,7 @@ export function Tabs({
   onValueChange,
   variant = 'pills',
   width,
+  round = false,
   'aria-label': ariaLabel,
   className,
 }: TabsProps) {
@@ -84,7 +90,13 @@ export function Tabs({
         } as CSSProperties
       }
     >
-      <RadixTabs.List ref={listRef} className={styles.list} data-variant={variant} aria-label={ariaLabel}>
+      <RadixTabs.List
+        ref={listRef}
+        className={styles.list}
+        data-variant={variant}
+        data-round={round || undefined}
+        aria-label={ariaLabel}
+      >
         <span aria-hidden="true" className={styles.indicator} />
         {items.map((item) => (
           <RadixTabs.Trigger

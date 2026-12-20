@@ -156,7 +156,7 @@ Formato: `RQ-<área>-NN` · fase `[F1]/[F2]/[F3]` · historia · **criterios de 
   - *Dado* total 0, *entonces* muestra "Nada por entregar" y el botón "Entregar" no aparece.
 
 ## Totalizadores, metas y cuadre
-- **RQ-TOT-01 [F1]** "Hacer inventario" con un selector **Culturales | Religiosos | Todos** (abre en Culturales) y una tabla por título **Vendidos · En inventario · Total** con fila de total (rondas 39 y 42).
+- **RQ-TOT-01 [F1]** "Hacer inventario" con un selector **Culturales | Religiosos | Todos** (abre en Culturales) y una tabla por título **Vendidos · En inventario · Total** con los totales al pie (rondas 39, 42 y 45).
   - *Dado* 10 recibidos, 2 devueltos al líder, 6 vendidos y 2 en físico, *entonces* la fila dice 6 · 2 · **8**.
   - *Dado* 10 recibidos, 6 vendidos, 3 en físico y 1 con novedad, *entonces* la fila dice 6 · **4** · 10, con marca en En inventario («1 de estos tiene novedad»).
   - *Entonces* solo salen los títulos con Total > 0, del más vendido al menos vendido.

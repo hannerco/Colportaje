@@ -304,7 +304,7 @@ function ToastTrigger() {
   );
 }
 
-/** #89: con un aviso en pantalla, el «+» sigue a la vista y se puede tocar (el aviso sube por encima). */
+/** #89 y ronda 45: con un aviso en pantalla, el «+» sigue a la vista y se puede tocar (el botón sube por encima). */
 export const AvisoNoTapaElBoton: Story = {
   name: 'El aviso no tapa el «+» · móvil',
   globals: { platform: 'mobile' },
@@ -329,7 +329,9 @@ export const AvisoNoTapaElBoton: Story = {
         return el!;
       });
       const fab = frame.querySelector<HTMLElement>('[aria-label="Nuevo cliente"]')!;
-      expect(toast.getBoundingClientRect().bottom).toBeLessThanOrEqual(fab.getBoundingClientRect().top);
+      await waitFor(() =>
+        expect(fab.getBoundingClientRect().bottom).toBeLessThanOrEqual(toast.getBoundingClientRect().top),
+      );
       await userEvent.click(fab);
     }
     expect(args.fab!.onClick).toHaveBeenCalled();

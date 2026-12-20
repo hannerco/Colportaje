@@ -1,40 +1,45 @@
-/* Hacer inventario (lienzo «Prop-13 · Hacer inventario · escritorio», 29/11/2026). */
+/*
+ * Hacer inventario (lienzo «HacerInventario» y «HacerInventarioMovil», propuesta 19, 20/12/2026).
+ * Las medidas propias de la pantalla están en tokens.css (`--size-stocktake-*`).
+ */
 .screen {
+  /* Escritorio: Título | Vendidos | En inventario | Total; la barra de totales usa las mismas columnas. */
+  --stocktake-columns: minmax(0, 1fr) var(--size-stocktake-count) var(--size-stocktake-count)
+    var(--size-stocktake-total);
+
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: var(--space-6);
   min-width: 0;
-}
-
-.screen[data-shape='mobile'] {
-  gap: var(--space-3);
-}
-
-/* ─── Encabezado: título, selector y «Copiar resumen» en una línea ─── */
-.head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: var(--size-header);
-}
-
-.heading {
-  margin: 0;
   color: var(--color-text);
-  font-size: var(--text-title);
-  font-weight: var(--weight-title);
-  line-height: var(--leading-tight);
-  white-space: nowrap;
-}
-
-.spacer {
-  flex: 1;
 }
 
 .top {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
+}
+
+/* Escritorio: la franja de sin conexión sube hacia el borde del panel y deja aire antes del título. */
+.banner {
+  margin: calc(-1 * var(--space-3)) 0 var(--space-5);
+}
+
+.screen[data-shape='mobile'] .banner {
+  margin: 0;
+}
+
+/* El lienzo pone el título y «Copiar resumen» en una línea del alto del botón, sin el alto mínimo del encabezado. */
+.header {
+  min-height: 0;
+}
+
+.screen[data-shape='mobile'] {
+  gap: calc(var(--space-3) + 2px);
+}
+
+.screen[data-shape='mobile'] .top {
+  gap: calc(var(--space-3) + 2px);
 }
 
 /* ─── Aviso de novedad ─── */
@@ -42,15 +47,15 @@
   display: inline-flex;
   align-self: flex-start;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--size-control);
+  gap: var(--gap-control);
   box-sizing: border-box;
-  padding: 0 var(--space-1) 0 var(--space-3);
+  height: var(--size-control);
+  margin-top: var(--space-5);
+  padding: 0 calc(var(--space-1) + 2px) 0 calc(var(--space-3) + 2px);
   border: 1px solid var(--color-control-border);
   border-radius: var(--radius-md);
   background: var(--color-control-bg);
   box-shadow: var(--shadow-control);
-  color: var(--color-text);
   font-size: var(--text-body);
 }
 
@@ -61,7 +66,7 @@
 .noticeLink {
   display: inline-flex;
   align-items: center;
-  min-height: var(--size-control-sm);
+  height: var(--size-control-sm);
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
   color: var(--color-accent-text);
@@ -76,99 +81,183 @@
   outline-offset: 2px;
 }
 
+.screen[data-shape='mobile'] .notice {
+  display: flex;
+  align-self: stretch;
+  height: auto;
+  min-height: var(--size-field);
+  margin-top: 0;
+  border-radius: var(--radius-lg);
+}
+
+.screen[data-shape='mobile'] .noticeText {
+  flex: 1;
+}
+
+.screen[data-shape='mobile'] .noticeLink {
+  height: var(--size-touch);
+  padding: 0 var(--space-3);
+}
+
+/* ─── Vacío: más abajo, como en el lienzo (96 px más su relleno en escritorio; 64 en el celular) ─── */
+.empty {
+  margin-top: calc(2 * var(--space-12) + var(--space-2));
+}
+
+.screen[data-shape='mobile'] .empty {
+  margin-top: calc(var(--space-12) + var(--space-2));
+}
+
 /* ─── Tabla ─── */
+.list {
+  margin-top: var(--space-6);
+  /* Con la lista larga, la barra flota encima; al final, deja este aire antes de ella. */
+  padding-bottom: var(--space-3);
+}
+
 .table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  color: var(--color-text);
-  font-size: var(--text-body);
   font-variant-numeric: var(--font-numeric);
 }
 
-.table thead th {
+.head,
+.row,
+.skeletonRow {
+  display: grid;
+  grid-template-columns: var(--stocktake-columns);
+  align-items: center;
+}
+
+.head {
   height: var(--size-data-row);
-  padding: 0 var(--space-4) 0 var(--space-2);
+  border-radius: var(--radius-sm);
   background: var(--color-table-head);
   color: var(--color-text-2);
   font-size: var(--text-secondary);
-  font-weight: var(--weight-regular);
-  text-align: start;
   white-space: nowrap;
 }
 
-.table thead th:first-child {
-  padding-inline-start: var(--space-4);
-  border-start-start-radius: var(--radius-sm);
-  border-end-start-radius: var(--radius-sm);
+.head > * {
+  padding: 0 var(--space-2);
+  text-align: center;
 }
 
-.table thead th:last-child {
-  border-start-end-radius: var(--radius-sm);
-  border-end-end-radius: var(--radius-sm);
+.head > :first-child {
+  padding: 0 var(--space-3) 0 var(--space-4);
+  text-align: start;
 }
 
-.table tbody td {
-  height: var(--size-list-row);
-  box-sizing: border-box;
-  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
-  border-top: 1px solid var(--color-row-line);
-  vertical-align: middle;
-}
-
-.table tbody tr:first-child td {
-  border-top-color: transparent;
-}
-
-.table tbody td:first-child {
-  padding-inline-start: var(--space-4);
+.head .headSold {
+  color: var(--color-accent-text);
+  font-weight: var(--weight-strong);
 }
 
 .row {
   composes: host from '../../../../ui/styles/interactive-row.module.css';
+  box-sizing: content-box;
+  min-height: var(--size-stocktake-row);
+  border-top: 1px solid var(--color-row-line);
+  border-radius: var(--radius-sm);
 }
 
-.title {
+/* La línea entre filas no se ve en la primera ni junto a la que tiene el mouse encima (lienzo, «Cifras visibles»). */
+.row[data-first],
+.row:has(:where(.link:hover)),
+.row:has(:where(.link:hover)) + .row {
+  border-top-color: transparent;
+}
+
+.titleCell {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: calc(var(--space-3) + 2px);
   min-width: 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
 }
 
 .link {
   composes: link from '../../../../ui/styles/interactive-row.module.css';
+  min-width: 0;
+  font-size: var(--text-body);
   font-weight: var(--weight-medium);
+  line-height: 1.3;
 }
 
-.count,
-.total {
-  text-align: end !important;
+.totalCell {
+  padding: 0 var(--space-2);
+  color: var(--color-text-2);
+  font-size: var(--text-body);
+  text-align: center;
   white-space: nowrap;
 }
 
-.count {
-  width: var(--size-stocktake-count);
+/* ─── Rectángulo partido: Vendidos | En inventario ─── */
+.split {
+  position: relative;
+  grid-column: span 2;
+  padding: 0 var(--space-2);
 }
 
-.total {
-  width: var(--size-stocktake-total);
+.rect {
+  display: flex;
+  height: var(--size-stocktake-split);
+  box-sizing: border-box;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
 }
 
-.cell {
-  display: inline-flex;
+.sold,
+.onHand {
+  display: flex;
+  flex: 1 1 0;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-heading);
+  font-weight: var(--weight-figure);
 }
 
-.cell[data-zero] {
+/* Las esquinas van en cada mitad (sin `overflow: hidden`, para que las marcas y sus globos puedan salir). */
+.sold {
+  border-start-start-radius: calc(var(--radius-sm) - 1px);
+  border-end-start-radius: calc(var(--radius-sm) - 1px);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* Sin vendidos: fondo de tarjeta y el número tenue. */
+.sold[data-zero] {
+  background: var(--color-card);
   color: var(--color-text-3);
 }
 
-/* ─── Marca de perdido o novedad con su globo ─── */
+.onHand {
+  border-start-end-radius: calc(var(--radius-sm) - 1px);
+  border-end-end-radius: calc(var(--radius-sm) - 1px);
+  background: var(--color-tone);
+  color: var(--color-text);
+}
+
+.onHand[data-zero] {
+  color: var(--color-text-3);
+}
+
+/* ─── Marca de perdido o de novedad, con su globo ─── */
 .markWrap {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  z-index: 1;
   display: inline-flex;
+  transform: translateY(-50%);
+}
+
+/* Escritorio: fuera del rectángulo, en la columna vecina (perdido a la izquierda, novedad a la derecha). */
+.markWrap[data-side='start'] {
+  left: calc(-1 * var(--size-stocktake-mark-offset));
+}
+
+.markWrap[data-side='end'] {
+  right: calc(-1 * var(--size-stocktake-mark-offset));
 }
 
 .mark {
@@ -186,7 +275,6 @@
 }
 
 .mark:hover,
-.mark:focus-visible,
 .mark[data-open] {
   background: var(--color-bad-bg);
 }
@@ -199,8 +287,7 @@
 .tip {
   position: absolute;
   z-index: 5;
-  right: 0;
-  bottom: calc(100% + var(--space-2));
+  bottom: calc(100% + var(--space-3));
   visibility: hidden;
   box-sizing: border-box;
   padding: var(--space-2) var(--space-3);
@@ -210,10 +297,19 @@
   color: var(--color-on-toast);
   font-size: var(--text-secondary);
   font-weight: var(--weight-medium);
+  line-height: var(--leading);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--motion-duration-fade) var(--motion-ease);
+}
+
+.markWrap[data-side='start'] .tip {
+  left: calc(-1 * var(--space-3));
+}
+
+.markWrap[data-side='end'] .tip {
+  right: calc(-1 * var(--space-3));
 }
 
 @media (hover: hover) {
@@ -229,47 +325,73 @@
   opacity: 1;
 }
 
-/* ─── Fila de total con las dos cifras ─── */
-.table tfoot th,
-.table tfoot td {
-  height: var(--size-stocktake-total-row);
-  padding: 0 var(--space-4) 0 var(--space-2);
-  border-top: 1px solid var(--color-text);
-  font-weight: var(--weight-title);
+/* ─── Esqueleto ─── */
+.skeletonRow {
+  height: var(--size-stocktake-row);
+  border-bottom: 1px solid var(--color-row-line);
 }
 
-.table tfoot th {
-  padding-inline-start: var(--space-4);
-  text-align: start;
+.skeletonRow .titleCell {
+  padding-block: 0;
 }
 
-.totalHead {
+/* Más específico que las formas del Esqueleto: la portada de 26 × 32 y el rectángulo partido. */
+.skeletonRow .titleCell .skeletonCover {
+  width: calc(var(--size-avatar-md) * 0.8);
+  height: var(--size-avatar-md);
+}
+
+.skeletonRow .split .skeletonSplit {
+  height: var(--size-stocktake-split);
+  border-radius: var(--radius-sm);
+}
+
+.skeletonRow .totalCell {
   display: flex;
+  justify-content: center;
+}
+
+/* ─── Barra de totales (escritorio): blanca, flota abajo, alineada con las columnas ─── */
+.bar {
+  position: sticky;
+  z-index: 6;
+  bottom: calc(var(--panel-inset) + var(--space-6));
+  display: grid;
+  grid-template-columns: var(--stocktake-columns);
   align-items: center;
-  gap: var(--space-6);
+  box-sizing: border-box;
+  min-height: var(--size-stocktake-bar);
+  /* Con pocas filas, la barra queda pegada al pie del panel, como en el lienzo. */
+  margin-top: auto;
+  margin-bottom: calc(var(--space-6) - var(--panel-padding-bottom));
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-card);
+  box-shadow: var(--shadow-modal);
 }
 
 .money {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--space-6);
-  font-weight: var(--weight-regular);
+  padding: 0 var(--space-3) 0 var(--space-6);
 }
 
 .figure {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   line-height: var(--leading-tight);
 }
 
 .figureLabel {
   color: var(--color-text-2);
-  font-size: var(--text-secondary);
+  font-size: var(--text-caption);
 }
 
 .figureValue {
   color: var(--color-text);
-  font-weight: var(--weight-strong);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-figure);
   white-space: nowrap;
 }
 
@@ -277,49 +399,252 @@
   color: var(--color-text-2);
 }
 
-/* ─── Celular (a criterio, sin diseño propio): la misma tabla, fija al ancho; el título baja de línea dentro de su
-   columna y nunca pasa por encima de los números. ─── */
-.screen[data-shape='mobile'] .table {
-  table-layout: fixed;
+.eye {
+  flex: none;
+  color: var(--color-text-2);
 }
 
-.screen[data-shape='mobile'] .count {
-  width: var(--size-stocktake-count-mobile);
+.bar .split {
+  padding-block: var(--space-3);
 }
 
-.screen[data-shape='mobile'] .total {
-  width: var(--size-stocktake-total-mobile);
-}
-
-.screen[data-shape='mobile'] .table thead th {
-  font-size: var(--text-caption);
-  line-height: var(--leading-tight);
-  white-space: normal;
-}
-
-.screen[data-shape='mobile'] .table thead th,
-.screen[data-shape='mobile'] .table tbody td,
-.screen[data-shape='mobile'] .table tfoot th,
-.screen[data-shape='mobile'] .table tfoot td {
-  padding-inline: var(--space-2);
-}
-
-.screen[data-shape='mobile'] .table tbody td:first-child,
-.screen[data-shape='mobile'] .table thead th:first-child,
-.screen[data-shape='mobile'] .table tfoot th {
-  padding-inline-start: var(--space-2);
-}
-
-.screen[data-shape='mobile'] .title {
-  gap: var(--space-2);
-}
-
-.screen[data-shape='mobile'] .cell {
-  gap: var(--space-1);
-}
-
-.moneyMobile {
+.sum {
   display: flex;
-  justify-content: flex-start;
-  padding: var(--space-2) var(--space-2) 0;
+  height: var(--size-stocktake-sum);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.sumSold,
+.sumOnHand {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.sumSold strong,
+.sumOnHand strong {
+  font-size: var(--text-title);
+  font-weight: var(--weight-figure);
+}
+
+.sumSold span,
+.sumOnHand span {
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-strong);
+}
+
+.sumSold {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.sumOnHand {
+  background: var(--color-tone);
+  color: var(--color-text);
+}
+
+.sumOnHand span {
+  color: var(--color-text-2);
+}
+
+.grandTotal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: var(--leading-tight);
+}
+
+.grandTotal strong {
+  font-size: var(--text-heading);
+  font-weight: var(--weight-figure);
+}
+
+.grandTotal span {
+  color: var(--color-text-2);
+  font-size: var(--text-secondary);
+}
+
+/* ─── Celular: la lista en una tarjeta y los totales en otra, al final ─── */
+.screen[data-shape='mobile'] .list {
+  margin-top: 0;
+  padding-bottom: 0;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.screen[data-shape='mobile'] .row,
+.screen[data-shape='mobile'] .skeletonRow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--space-2) + 2px);
+  height: auto;
+  min-height: 0;
+  padding: var(--space-3) calc(var(--space-3) + 2px);
+  border-bottom: 0;
+  border-top: 1px solid var(--color-row-line);
+  border-radius: 0;
+}
+
+.screen[data-shape='mobile'] .row[data-first],
+.screen[data-shape='mobile'] .skeletonRow:first-child {
+  border-top-color: transparent;
+  border-start-start-radius: var(--radius-xl);
+  border-start-end-radius: var(--radius-xl);
+}
+
+.screen[data-shape='mobile'] .row:last-child,
+.screen[data-shape='mobile'] .skeletonRow:last-child {
+  border-end-start-radius: var(--radius-xl);
+  border-end-end-radius: var(--radius-xl);
+}
+
+.rowTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.screen[data-shape='mobile'] .titleCell {
+  flex: 1;
+  gap: var(--space-3);
+  padding: 0;
+}
+
+.screen[data-shape='mobile'] .totalCell {
+  padding: 0;
+  font-size: var(--text-secondary);
+}
+
+.screen[data-shape='mobile'] .split {
+  padding: 0;
+}
+
+.screen[data-shape='mobile'] .rect {
+  position: relative;
+  height: var(--size-stocktake-split-mobile);
+  font-size: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.screen[data-shape='mobile'] .sold,
+.screen[data-shape='mobile'] .onHand {
+  gap: var(--space-2);
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+.screen[data-shape='mobile'] .sold strong,
+.screen[data-shape='mobile'] .onHand strong {
+  font-size: var(--text-body);
+  font-weight: var(--weight-figure);
+}
+
+.screen[data-shape='mobile'] .onHand {
+  color: var(--color-text-2);
+}
+
+.screen[data-shape='mobile'] .onHand strong {
+  color: var(--color-text);
+}
+
+.screen[data-shape='mobile'] .onHand[data-zero] strong {
+  color: var(--color-text-3);
+}
+
+/* La marca va dentro de su mitad: un círculo de tarjeta con el ícono rojo; el globo sale encima del rectángulo. */
+.screen[data-shape='mobile'] .markWrap {
+  position: static;
+  transform: none;
+}
+
+.screen[data-shape='mobile'] .mark {
+  width: var(--size-stocktake-mark-mobile);
+  height: var(--size-stocktake-mark-mobile);
+  background: var(--color-card);
+}
+
+/* Área táctil de 44 × 44 aunque el círculo mida 24. */
+.screen[data-shape='mobile'] .mark::before {
+  position: absolute;
+  inset: calc((var(--size-stocktake-mark-mobile) - var(--size-touch)) / 2);
+  content: '';
+}
+
+.screen[data-shape='mobile'] .mark[data-open] {
+  outline: 3px solid var(--color-bad-border);
+}
+
+.screen[data-shape='mobile'] .markWrap .tip {
+  bottom: calc(100% + var(--space-2));
+}
+
+.screen[data-shape='mobile'] .markWrap[data-side='start'] .tip {
+  left: 0;
+}
+
+.screen[data-shape='mobile'] .markWrap[data-side='end'] .tip {
+  right: 0;
+}
+
+.screen[data-shape='mobile'] .skeletonRow .split .skeletonSplit {
+  height: var(--size-stocktake-split-mobile);
+}
+
+.totalsCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  padding: var(--space-3);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.totalsTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.totalsCard .sum {
+  flex: 1;
+  height: var(--size-stocktake-sum-mobile);
+}
+
+.totalsCard .sumSold span,
+.totalsCard .sumOnHand span {
+  font-size: var(--text-caption);
+}
+
+.totalsCard .grandTotal {
+  flex: none;
+}
+
+.totalsCard .grandTotal span {
+  font-size: var(--text-caption);
+}
+
+.totalsCard .money {
+  gap: var(--space-3);
+  padding: 0 2px;
+}
+
+.totalsCard .figure {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.totalsCard .figureValue {
+  font-size: var(--text-body);
 }
