@@ -170,6 +170,7 @@ export const aPaymentsListRow = (overrides: Partial<PaymentsListRow> = {}): Paym
   method: null,
   isOverdue: false,
   overdueDays: 0,
+  isDueToday: false,
   inDraftDeposit: false,
   canCollect: true,
   ...overrides,

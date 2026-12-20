@@ -55,6 +55,8 @@ export type PaymentsListRow = {
   readonly method: PayMethod | null;
   readonly isOverdue: boolean;
   readonly overdueDays: number;
+  /** Por cobrar con fecha acordada de hoy: la lista dice «Hoy» en vez de la fecha (ronda 43, BR-DEP-11). */
+  readonly isDueToday: boolean;
   /** Cobrado y metido en un Abibono que aún es borrador (sigue contando por entregar, AF-105). */
   readonly inDraftDeposit: boolean;
   /** R6: solo por cobrar (y de un cliente no archivado). */
@@ -144,6 +146,7 @@ export const buildPaymentsListView = (
       method: p.method,
       isOverdue: isOverdue(p, today),
       overdueDays: overdueDays(p, today),
+      isDueToday: p.status === 'scheduled' && agreed.date === today,
       inDraftDeposit: p.status === 'collected' && p.depositId !== null,
       canCollect: p.status === 'scheduled' && !customer.archived,
     });
