@@ -516,18 +516,22 @@ asuma una pérdida.
 
 ## Prompt — Nuevo cliente: una sola fecha de venta, corregir el libro y elegir por título (ronda 43)
 
-Pegar en un chat de diseño nuevo, en el mismo proyecto, con la skill `colportor-diseno`. Reglas: BR-COPY-06, BR-CUS-14, BR-CUS-17, BR-PAY-03, BR-GEN-16 y ADR-0055. **Pegar todo lo que sigue:**
+Pegar en un chat de diseño nuevo, en el mismo proyecto, con la skill `colportor-diseno`. Reglas: BR-COPY-06, BR-CUS-14, BR-CUS-17, BR-CUS-18, BR-PAY-03, BR-GEN-16, ADR-0055 y ADR-0056. **Ajustado el 20/12/2026:** parte de la versión de Nuevo cliente con «clientes sin guardar» (ronda 44) y las propuestas se llaman Prop-20 (Prop-15 a 19 ya existen o chocan en el lienzo). **Pegar todo lo que sigue:**
 
 ```
 Rediseña NUEVO CLIENTE y AGREGAR LIBRO de Colportor según la ronda 43, en CELULAR (390) y ESCRITORIO (1440),
 en CLARO, en el mismo lienzo y con el mismo sistema de diseño (tokens; sin tamaños ni colores literales).
 Antes de empezar, ponte al día con la skill colportor-diseno y lee en el proyecto BR-COPY-06, BR-CUS-14,
-BR-CUS-17, BR-PAY-03, BR-GEN-16 y ADR-0055 (ronda 43 del DECISION-LOG). Lee en el lienzo lo que ya está
-aceptado y parte de ahí: CrearV5 y CrearV5Movil (la ficha nueva), CrearV5Libro y CrearV5MovilLibro
+BR-CUS-17, BR-PAY-03, BR-GEN-16 y ADR-0055 (ronda 43 del DECISION-LOG), y también BR-CUS-18 y ADR-0056
+(ronda 44, «clientes sin guardar»). Lee en el lienzo lo que ya está aceptado y parte de ahí: CrearV5 y CrearV5Movil (la ficha nueva), CrearV5Libro y CrearV5MovilLibro
 (Agregar libro), los tableros Crear-libro-*, CrearV5Abono / CrearV5MovilAbono (abonos a mano),
 Inventario-escritorio-4-agregar e Inventario-movil-4-agregar (el chip de fecha "Hoy ▾" del lote), y las
 piezas Lib-Chip, Lib-Campo, Lib-FilaLista, Lib-Portada, Lib-Isla, Lib-Aviso y Lib-Dialogo. Reutiliza esas
-piezas; no inventes un estilo nuevo. Al dueño le sobra texto: nada de explicaciones largas (ⓘ solo si hace
+piezas; no inventes un estilo nuevo.
+IMPORTANTE: Nuevo cliente ya tiene «clientes sin guardar» (ronda 44): se guarda solo, sale sin preguntar y
+el cliente sin guardar aparece arriba en la lista de Clientes. Está en CrearV5, CrearV5Movil, los tableros
+Crear-O5-*-guardando, Crear-O5-*-sinsenal, Escritorio-singuardar-* y Lista-singuardar-*. Parte de ESA
+versión y NO la deshagas: todo lo de abajo se suma encima. Al dueño le sobra texto: nada de explicaciones largas (ⓘ solo si hace
 falta). Dinero en COP sin decimales ($85.000), fechas dd/mm/aaaa. No inventes reglas.
 
 QUÉ CAMBIA Y POR QUÉ
@@ -580,7 +584,7 @@ abierto; el aviso de "después de la venta"; Agregar libro por título (con uno 
 en vez de 2); Agregar libro con el cliente guardado (con el chip de fecha); sin conexión.
 
 PROPUESTAS: en la pestaña "Propuestas", una sección "Nuevo cliente · fecha única (08/12/2026)" con
-3 propuestas REALMENTE distintas (Prop-15 A, B y C). Varía sobre todo DÓNDE vive la fecha de venta:
+3 propuestas REALMENTE distintas (Prop-20 A, B y C; ya existen Prop-16 a Prop-19). Varía sobre todo DÓNDE vive la fecha de venta:
 arriba de la ficha junto al nombre, como encabezado de la sección Libros, o en la barra de arriba junto a
 "Guardar cliente". Varía también cómo se edita el precio en la lista (campo siempre visible, o el precio
 como texto que al tocarlo se vuelve campo). Márcalas con su nombre, sin texto explicativo. No toques las
@@ -595,7 +599,8 @@ para copiar, un PROMPT PARA CLAUDE CODE que diga:
   - cada pieza nueva o cambiada (p. ej. el renglón por título, el campo de precio en la lista, el chip
     de fecha en la ficha), con sus estados y textos exactos;
   - lo que NO cambia y lo que queda fuera (tema oscuro, si no lo diseñaste);
-  - que se rige por la ronda 43 (ADR-0055) y que no invente reglas.
+  - que se rige por la ronda 43 (ADR-0055), que convive con «clientes sin guardar» (ronda 44, ADR-0056)
+    y que no invente reglas.
 
 REGLAS DE COPY: "Fecha de venta", "Cuota inicial", "Lo que te dio al comprar", "Si te paga más tarde,
 ponlo como abono", "Agregar libro", "en físico", "Lo recibiste el dd/mm, después de la venta".
