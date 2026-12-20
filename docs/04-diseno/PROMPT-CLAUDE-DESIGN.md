@@ -541,8 +541,12 @@ agregado no se puede corregir sin quitarlo y volverlo a poner, y Agregar libro o
 ejemplares (#12, #15) que en la vida real son iguales.
 
 1) UNA SOLA "FECHA DE VENTA" EN LA FICHA NUEVA
-   - Un chip "Fecha de venta: Hoy ▾" (Hoy, Ayer, Anteayer u "Otra fecha…", nunca futura), el mismo chip
-     del lote de Agregar al inventario.
+   - Va en el ENCABEZADO DE LA SECCIÓN LIBROS: "Libros · Vendidos el Hoy ▾" (Hoy, Ayer, Anteayer u
+     "Otra fecha…", nunca futura), con el mismo chip del lote de Agregar al inventario.
+   - SOLO EXISTE MIENTRAS SE CREA EL CLIENTE. En la ficha de un cliente YA GUARDADO no hay fecha de
+     sección: cada libro muestra la suya ("Vendido el 15/11/2026"), como en el diseño actual, porque el
+     cliente puede volver a comprar otro día (15/11 y 10/01). Dibuja también esa ficha guardada con dos
+     libros de noviembre y uno de enero.
    - De ella salen la fecha de todos los libros, la de la cuota inicial y la de la factura. Si cambia,
      cambian todas.
    - Se QUITAN: el campo "Fecha" de la cuota inicial, la fecha de cada libro dentro de Agregar libro y
@@ -578,16 +582,18 @@ DATOS DE EJEMPLO (catálogo real): "Me casaría de nuevo contigo" (2 en físico,
 amor" (1 en físico), "Familias felices, no perfectas" (3 en físico). Cliente: Juan Pérez, fecha de venta
 03/12/2026, hoy 08/12/2026, cuota inicial $20.000.
 
-ESTADOS (en cada propuesta, celular y escritorio): ficha nueva vacía; con 2 libros y la fecha en "Hoy";
+ESTADOS (en cada propuesta, celular y escritorio): ficha nueva vacía (el chip ya se ve en Libros); con 2 libros y la fecha en "Hoy";
 fecha cambiada a 03/12 (todo la sigue); cambiando el precio de un libro en la lista; el ⓘ de la cuota
 abierto; el aviso de "después de la venta"; Agregar libro por título (con uno ya agregado: "1 en físico"
-en vez de 2); Agregar libro con el cliente guardado (con el chip de fecha); sin conexión.
+en vez de 2); Agregar libro con el cliente guardado (con el chip de fecha); la ficha guardada de Juan con libros de
+dos fechas (cada libro con la suya, sin fecha de sección); sin conexión.
 
-PROPUESTAS: en la pestaña "Propuestas", una sección "Nuevo cliente · fecha única (08/12/2026)" con
-3 propuestas REALMENTE distintas (Prop-20 A, B y C; ya existen Prop-16 a Prop-19). Varía sobre todo DÓNDE vive la fecha de venta:
-arriba de la ficha junto al nombre, como encabezado de la sección Libros, o en la barra de arriba junto a
-"Guardar cliente". Varía también cómo se edita el precio en la lista (campo siempre visible, o el precio
-como texto que al tocarlo se vuelve campo). Márcalas con su nombre, sin texto explicativo. No toques las
+PROPUESTAS: en la pestaña "Propuestas", una sección "Nuevo cliente · fecha única (20/12/2026)" con
+3 propuestas REALMENTE distintas (Prop-20 A, B y C; ya existen Prop-16 a Prop-19). La fecha va SIEMPRE en
+el encabezado de la sección Libros (eso ya está decidido). Varía: cómo se ve el chip en ese encabezado
+(junto al título, a la derecha, o en una segunda línea), cómo se edita el precio en la lista (campo
+siempre visible, o el precio como texto que al tocarlo se vuelve campo) y cómo se ve el aviso de
+"después de la venta" (texto bajo el libro o ícono con el texto al tocarlo). Márcalas con su nombre, sin texto explicativo. No toques las
 pantallas reales hasta que yo elija.
 
 CUANDO YO DIGA QUE ACEPTO UNA PROPUESTA: pásala a las pantallas reales (CrearV5, CrearV5Movil,

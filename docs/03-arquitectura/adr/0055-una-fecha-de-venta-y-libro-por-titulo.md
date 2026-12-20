@@ -11,8 +11,8 @@ Tres molestias del dueño al crear clientes:
 El dueño confirmó (2026-12-08) que el número del ejemplar no está en el libro físico: para la app los ejemplares de un título son iguales.
 
 ## Decisión
-1. **Una sola «Fecha de venta» en la ficha nueva** (chip «Hoy ▾», nunca futura). De ella salen la fecha de venta de todos los libros, la de la cuota inicial y la de la factura; también «Cliente desde». Nada más pide fecha al crear el cliente. **En la base no se une nada:** cada libro, la cuota y la factura conservan su propia fecha, porque un cliente que vuelve a comprar tiene otra venta con otra fecha. Después de guardar, cada fecha se corrige por separado (como hoy).
-2. **Cliente guardado que vuelve a comprar:** «Agregar libro» lleva un chip de fecha **para todo el grupo** que se agrega en esa vez, igual que el recibido por lote (BR-COPY-02).
+1. **Una sola «Fecha de venta» en la ficha nueva** (chip «Hoy ▾», nunca futura), en el encabezado de la sección Libros. **Solo existe mientras se crea el cliente:** al guardar desaparece y cada libro muestra su propia fecha, como antes (si Juan compra el 15/11 y vuelve el 10/01, cada libro dice su día; una fecha que encerrara a todos dejaría de ser cierta). De ella salen la fecha de venta de todos los libros, la de la cuota inicial y la de la factura; también «Cliente desde». Nada más pide fecha al crear el cliente. **En la base no se une nada:** cada libro, la cuota y la factura conservan su propia fecha, porque un cliente que vuelve a comprar tiene otra venta con otra fecha. Después de guardar, cada fecha se corrige por separado (como hoy).
+2. **Cliente guardado que vuelve a comprar:** «Agregar libro» lleva un chip de fecha **para todo el grupo** que se agrega en esa vez, igual que el recibido por lote (BR-COPY-02). Lo que el cliente da al comprar y la factura de esa compra se registran **por separado**, como hasta ahora («Registrar abono» y «Foto de la factura»).
 3. **Cuota inicial = solo lo que el cliente da al comprar.** Lo que promete pagar después, aunque sea el mismo día, es un abono programado. La ficha lo aclara con una línea corta y un ⓘ.
 4. **Corregir un libro ya agregado** en la ficha nueva: el precio acordado se cambia en la misma lista, con el mismo campo de «Agregar libro». Tocar el libro no abre Inventario mientras se crea el cliente.
 5. **Se elige el libro, no el ejemplar.** «Agregar libro» muestra un renglón por título («2 en físico»); el «+» toma el ejemplar de recibido más antiguo (a igual fecha, el de menor número) y, si se toca otra vez, el siguiente. Busca por título.
@@ -23,6 +23,7 @@ El dueño confirmó (2026-12-08) que el número del ejemplar no está en el libr
 - **Unir las tres fechas en un solo campo de la base** (p. ej. una «venta» con fecha). Rompe la recompra: un cliente con dos compras tiene dos fechas. Ya se descartó una entidad Venta (DECISION-LOG Q5).
 - **Solo quitar la restricción y seguir eligiendo el ejemplar.** Arregla el bloqueo pero deja la confusión de escoger entre números que no significan nada.
 - **Solo tomar el más antiguo sin quitar la restricción.** No arregla el caso del ejemplo: a veces el único que queda es el más nuevo.
+- **Agrupar los libros por fecha de venta en la ficha guardada** (un encabezado por día, con sus libros debajo). Se propuso para que la ficha se viera igual antes y después de guardar; el dueño prefirió que cada libro muestre su fecha.
 - **Entrar al libro para corregirlo (opción 2 del dueño).** Saca a la persona de una ficha que aún no está guardada y la lleva a una página que muestra datos que todavía no son ciertos. Las apps de venta (carrito, factura) corrigen cada renglón ahí mismo.
 
 ## Consecuencias
