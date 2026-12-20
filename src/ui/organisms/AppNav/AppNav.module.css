@@ -228,14 +228,22 @@
 }
 
 /* ─── R3: botón flotante, encima de la barra a la derecha ─── */
+/* Ronda 45 (revisa #89): mientras se ve un Aviso, el botón sube por encima de él (`--toast-lift`, lo pone el Aviso). */
 .fab {
   position: fixed;
   right: calc(var(--bottom-bar-inset) + var(--space-1));
   bottom: calc(
     var(--bottom-bar-inset) + var(--size-bottom-bar-item) + var(--space-2) + var(--space-4) +
-      env(safe-area-inset-bottom, 0px)
+      env(safe-area-inset-bottom, 0px) + var(--toast-lift, 0px)
   );
   z-index: var(--layer-nav);
+  transition: bottom var(--motion-duration) var(--motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab {
+    transition: none;
+  }
 }
 
 /* ─── R4: hoja «Más» ─── */

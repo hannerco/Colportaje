@@ -121,7 +121,7 @@ Cada flujo indica: contexto, pasos, reglas aplicadas (`BR-*`), resultado y borde
 - **Reglas:** BR-MBK-01..09. **Casos:** AF-10, AF-60..AF-64.
 
 ## F-22 Hacer inventario (cuadre con el líder)
-- **Pasos (rondas 39 y 42):** Hacer inventario (barra lateral, grupo Dinero; en el celular, «Más») → selector **Culturales | Religiosos | Todos** (abre en Culturales) → aviso «N libros con novedad» con **Ver**, si hay → **Precio colportor** y **Precio público** ocultos, con ojito → tabla por título (portada, título, **Vendidos · En inventario · Total**, con marca en Vendidos si hay perdidos y en En inventario si hay novedad; tocar la fila abre sus Ejemplares) con la fila de total → **"Copiar resumen"** (texto para WhatsApp). PDF/CSV: mejora futura.
+- **Pasos (rondas 39 y 42):** Hacer inventario (barra lateral, grupo Dinero; en el celular, «Más») → selector **Culturales | Religiosos | Todos** (abre en Culturales) → aviso «N libros con novedad» con **Ver**, si hay → **Precio colportor** y **Precio público** ocultos, con ojito → tabla por título (portada, título, **Vendidos · En inventario · Total**, con marca en Vendidos si hay perdidos y en En inventario si hay novedad; tocar la fila abre sus Ejemplares) con los totales (ronda 45: barra flotante en escritorio, tarjeta al final en el celular) → **"Copiar resumen"** (texto para WhatsApp). PDF/CSV: mejora futura.
 - **Reglas:** BR-GOAL-02..07, BR-COPY-14, ADR-0053.
 - **Control (dominio):** `Total = Vendidos (sold + lost) + En inventario (in_stock + flagged)` (los devueltos al líder y los eliminados no cuentan).
 

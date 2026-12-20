@@ -41,6 +41,7 @@ const meta = {
   args: { items: VIEWS, variant: 'pills', 'aria-label': 'Vistas de clientes', onValueChange: fn() },
   argTypes: {
     variant: { control: 'inline-radio', options: ['pills', 'segmented'] },
+    round: { control: 'boolean' },
     value: { control: 'text' },
     width: { control: 'object' },
   },
@@ -153,6 +154,21 @@ export const Segmento: Story = {
   args: { items: PARTS, variant: 'segmented', 'aria-label': 'Partes de Dinero' },
   play: async ({ canvasElement }) => {
     for (const frame of frames(canvasElement)) expectEqualOrFitting(frame);
+  },
+};
+
+/** Segmento redondo (`round`): carril y opciones en óvalo, a partes iguales (selector de Hacer inventario en el celular). */
+export const SegmentoRedondo: Story = {
+  name: 'Segmento redondo',
+  args: {
+    items: [
+      { id: 'cultural', label: 'Culturales' },
+      { id: 'religious', label: 'Religiosos' },
+      { id: 'all', label: 'Todos' },
+    ],
+    variant: 'segmented',
+    round: true,
+    'aria-label': 'Libros',
   },
 };
 

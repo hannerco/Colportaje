@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useToastLayout } from '@/ui/molecules/Toast';
 import { usePlatform } from '@/ui/platform';
 import { AppNav, type AppNavProps } from '@/ui/organisms/AppNav';
 import { PageHeader } from '@/ui/organisms/PageHeader';
@@ -29,6 +30,8 @@ export type ShellScreenProps = {
  */
 export function ShellScreen({ nav, title, banner, children, task = false }: ShellScreenProps) {
   const mobile = usePlatform() === 'mobile';
+  // El Aviso junto a la barra lateral o encima de la barra inferior (HU-UI-15 R4), como en la Plantilla de lista.
+  useToastLayout(mobile, !task);
   return (
     <div className={styles.shell} data-shape={mobile ? 'mobile' : 'desktop'} data-task={task || undefined}>
       {!(task && mobile) && <AppNav {...nav} />}

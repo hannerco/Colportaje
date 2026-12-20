@@ -1,11 +1,12 @@
 'use client';
 
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { copy } from '@/copy/es';
 import { AppNav, type AppNavProps } from '../../organisms/AppNav';
 import { EmptyState, type EmptyStateProps } from '../../organisms/EmptyState';
 import { PageHeader, type PageHeaderRootProps } from '../../organisms/PageHeader';
 import { ViewBar, type ViewBarProps } from '../../organisms/ViewBar';
+import { useToastLayout } from '../../molecules/Toast';
 import { usePlatform } from '../../platform';
 import styles from './ListTemplate.module.css';
 
@@ -69,18 +70,7 @@ export function ListTemplate({
   const keyboard = useRef(false);
 
   // El Aviso (en la raíz de la app) se coloca junto a la barra lateral o encima de la barra inferior (HU-UI-15 R4).
-  useLayoutEffect(() => {
-    const root = document.documentElement.style;
-    root.setProperty('--layout-content-start', mobile ? '0px' : 'var(--sidebar-width)');
-    root.setProperty(
-      '--layout-bottom-bar',
-      mobile ? 'calc(var(--size-bottom-bar-item) + var(--space-2) + var(--bottom-bar-inset))' : '0px',
-    );
-    return () => {
-      root.removeProperty('--layout-content-start');
-      root.removeProperty('--layout-bottom-bar');
-    };
-  }, [mobile]);
+  useToastLayout(mobile);
 
   // Al cambiar de pestaña con el teclado, el foco va al primer elemento de la lista.
   const views = {

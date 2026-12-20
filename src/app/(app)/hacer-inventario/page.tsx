@@ -4,11 +4,15 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 import { copy } from '@/copy/es';
 import { DEFAULT_STOCKTAKE_SCOPE, STOCKTAKE_SCOPES, type StocktakeScope } from '@/domain/stocktake';
-import { todayBogota } from '@/domain/time';
+import { formatTime, todayBogota } from '@/domain/time';
+import { useCurrentProfile } from '@/features/auth';
+import { useConnection } from '@/features/connection';
 import { buildStocktakeMessage, StocktakeScreen, useStocktake } from '@/features/inventory';
 import { ROUTES, ShellScreen, useAppShell } from '@/features/shell';
 import { systemClock } from '@/lib/clock';
+import { Banner } from '@/ui/molecules/Banner';
 import { useToast } from '@/ui/molecules/Toast';
+import { usePlatform } from '@/ui/platform';
 
 const t = copy.stocktake;
 /** El alcance va en la URL (`?libros=religiosos`): «atrás» y recargar vuelven al mismo. Culturales no se escribe. */
@@ -31,6 +35,16 @@ function StocktakeRoute() {
   const stocktake = useStocktake(scope);
   const [today] = useState(() => todayBogota(systemClock));
   const view = stocktake.data;
+  const mobile = usePlatform() === 'mobile';
+  const { online, lastSyncedAt } = useConnection();
+  const timeFormat = useCurrentProfile().data?.timeFormat;
+  // Sin conexión, la franja dice de qué hora son los datos que se ven y se copian.
+  const banner =
+    !online && lastSyncedAt ? (
+      <Banner tone="offline">{t.offlineSince(formatTime(lastSyncedAt, timeFormat), mobile)}</Banner>
+    ) : (
+      shell.offlineBanner
+    );
   const canCopy = Boolean(view && view.rows.length > 0);
 
   const setScope = (next: StocktakeScope) => {
@@ -74,7 +88,7 @@ function StocktakeRoute() {
         onCopySummary={() => void copySummary()}
         copiesHref={copiesHref}
         flaggedHref={`${ROUTES.inventory}?por-resolver`}
-        banner={shell.offlineBanner}
+        banner={banner}
       />
     </ShellScreen>
   );

@@ -106,6 +106,13 @@
   border-radius: var(--radius-segment);
 }
 
+/* Segmento redondo (`round`): carril, opción e indicador en óvalo. */
+.list[data-variant='segmented'][data-round],
+.list[data-variant='segmented'][data-round] .tab,
+.list[data-variant='segmented'][data-round] .indicator {
+  border-radius: var(--radius-pill);
+}
+
 .list:not([data-indicator]) .indicator {
   visibility: hidden;
 }

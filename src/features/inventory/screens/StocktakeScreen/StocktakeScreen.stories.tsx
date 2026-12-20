@@ -1,10 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { copy } from '@/copy/es';
 import { buildStocktake, type StocktakeCopy, type StocktakeScope } from '@/domain/stocktake';
 import type { Title } from '@/domain/title';
 import { Banner } from '@/ui/molecules/Banner';
+import { APP_NAV_ITEMS, NAV_HREFS, ShellScreen } from '@/features/shell';
 import { ToastProvider, useToast } from '@/ui/molecules/Toast';
+import { usePlatform } from '@/ui/platform';
 import { StocktakeScreen } from './StocktakeScreen';
 
 type Line = [
@@ -18,7 +21,7 @@ type Line = [
   col: number,
 ];
 
-/** Los datos del lienzo (Prop-13): catálogo real, un perdido en «Jugos, batidos y bebidas». */
+/** Los datos del lienzo (propuesta 19): catálogo real, un perdido en «Jugos, batidos y bebidas». */
 const LINES: Line[] = [
   ['Me casaría de nuevo contigo', 'cultural', 6, 0, 0, 0, 104000, 52000],
   ['El lenguaje del amor', 'cultural', 5, 0, 1, 0, 104000, 52000],
@@ -67,13 +70,16 @@ type DemoProps = {
 
 function Demo(props: DemoProps) {
   return (
-    <ToastProvider durationMs={6000}>
+    <ToastProvider durationMs={60_000}>
       <DemoInner {...props} />
     </ToastProvider>
   );
 }
 
-/** La pantalla con el estado del contenedor: el selector cambia el alcance y «Copiar resumen» muestra el Aviso. */
+/**
+ * La pantalla dentro del armazón, como en la app: en el celular «Copiar resumen» es el botón flotante. El selector
+ * cambia el alcance y «Copiar resumen» muestra el Aviso.
+ */
 function DemoInner({
   initialScope = 'cultural',
   withFlagged = false,
@@ -85,25 +91,46 @@ function DemoInner({
   onCopySummary = () => {},
 }: DemoProps) {
   const toast = useToast();
+  const mobile = usePlatform() === 'mobile';
   const [scope, setScope] = useState(initialScope);
   const { titles, copies } = data(withFlagged);
   const view = loading || error ? undefined : buildStocktake(empty ? [] : copies, titles, scope);
+  const copySummary = () => {
+    onCopySummary();
+    toast.show({ message: 'Resumen copiado', tone: 'success' });
+  };
   return (
-    <StocktakeScreen
-      view={view}
-      loading={loading}
-      error={error}
-      scope={scope}
-      onScopeChange={setScope}
-      onCopySummary={() => {
-        onCopySummary();
-        toast.show({ message: 'Resumen copiado', tone: 'success' });
+    <ShellScreen
+      nav={{
+        active: 'stocktake',
+        items: APP_NAV_ITEMS,
+        hrefs: NAV_HREFS,
+        account: { name: 'Juan Pablo Ríos' },
+        fab: {
+          icon: 'copy',
+          label: 'Copiar resumen',
+          onClick: copySummary,
+          disabled: !view || view.rows.length === 0,
+        },
       }}
-      copiesHref={(name) => `#ejemplares-${encodeURIComponent(name)}`}
-      flaggedHref="#por-resolver"
-      banner={offline ? <Banner tone="offline" /> : undefined}
-      initialAmountsVisible={initialAmountsVisible}
-    />
+    >
+      <StocktakeScreen
+        view={view}
+        loading={loading}
+        error={error}
+        scope={scope}
+        onScopeChange={setScope}
+        onCopySummary={copySummary}
+        copiesHref={(name) => `#ejemplares-${encodeURIComponent(name)}`}
+        flaggedHref="#por-resolver"
+        banner={
+          offline ? (
+            <Banner tone="offline">{copy.stocktake.offlineSince('9:40 p. m.', mobile)}</Banner>
+          ) : undefined
+        }
+        initialAmountsVisible={initialAmountsVisible}
+      />
+    </ShellScreen>
   );
 }
 
@@ -120,11 +147,13 @@ const meta = {
           { id: 'landmark-unique', enabled: false },
           { id: 'landmark-no-duplicate-banner', enabled: false },
           { id: 'aria-hidden-focus', enabled: false },
+          { id: 'landmark-no-duplicate-main', enabled: false },
+          { id: 'landmark-main-is-top-level', enabled: false },
         ],
       },
     },
     design: {
-      ficha: 'Prop-13 · Hacer inventario · escritorio (29/11/2026)',
+      ficha: 'HacerInventario y HacerInventarioMovil · propuesta 19 (20/12/2026)',
       version: 'v1.1',
       iteration: 1,
       whenToUse: ['/hacer-inventario: el cuadre con el líder, por título, con lo que vale lo vendido.'],
@@ -134,7 +163,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Hacer inventario (F-22, ADR-0053): selector Culturales | Religiosos | Todos (abre en Culturales), aviso de libros con novedad con «Ver», tabla por título Vendidos · En inventario · Total (el perdido suma en Vendidos y el con novedad en En inventario, cada uno con su marca y su globo), fila de total con Precio colportor y Precio público ocultos tras un ojito, y «Copiar resumen» para WhatsApp. El celular aún no tiene diseño: muestra la misma tabla más angosta.',
+          'Hacer inventario (F-22, ADR-0053; propuesta 19): selector Culturales | Religiosos | Todos (abre en Culturales), aviso de libros con novedad con «Ver», tabla por título con el rectángulo partido Vendidos (acento) | En inventario (gris) y el Total (el perdido suma en Vendidos y el con novedad en En inventario, cada uno con su marca y su globo), y los totales con Precio colportor y Precio público ocultos tras un ojo. Escritorio: barra de totales blanca que flota abajo, alineada con las columnas, y «Copiar resumen» arriba. Celular: la lista en una tarjeta, los totales en otra al final y «Copiar resumen» en el botón flotante.',
       },
     },
   },
@@ -180,10 +209,14 @@ export const TooltipPerdido: Story = {
     const mark = button(first, '1 de estos vendidos está perdido')!;
     expect(mark).toBeDefined();
     await userEvent.click(mark);
-    const [, sold, onHand, total] = [...mark.closest('tr')!.querySelectorAll('td')];
-    // El número es el último hijo de la celda (antes va la marca con su globo).
-    const value = (td: Element) => td.firstElementChild?.lastElementChild?.textContent;
-    expect([value(sold!), value(onHand!), total!.textContent]).toEqual(['2', '2', '4']);
+    expect(mark.getAttribute('aria-expanded')).toBe('true');
+    const cells = [...mark.closest('[role="row"]')!.querySelectorAll('[role="cell"]')];
+    // Título · Vendidos · En inventario · Total: la fila cuadra (2 + 2 = 4).
+    expect(cells.slice(1).map((cell) => cell.getAttribute('aria-label') ?? cell.textContent)).toEqual([
+      '2 vendidos',
+      '2 en inventario',
+      '4',
+    ]);
   },
 };
 
@@ -195,7 +228,7 @@ export const TooltipNovedad: Story = {
     const first = frames(canvasElement)[0]!;
     const mark = button(first, '1 de estos tiene novedad')!;
     await userEvent.click(mark);
-    expect(mark.closest('tr')!.textContent).toContain('Familias felices, no perfectas');
+    expect(mark.closest('[role="row"]')!.textContent).toContain('Familias felices, no perfectas');
   },
 };
 
@@ -205,7 +238,7 @@ export const Todos: Story = {
   play: async ({ canvasElement }) => {
     const first = frames(canvasElement)[0]!;
     expect(first.textContent).toContain('Biblia 14 pst HOLMAN');
-    expect(first.querySelector('tfoot')!.textContent).toContain('29');
+    expect(first.querySelector('[aria-label="Totales"]')!.textContent).toContain('29');
   },
 };
 
@@ -228,7 +261,49 @@ export const ResumenCopiado: Story = {
   },
 };
 
-export const Cargando: Story = { args: { loading: true } };
-export const Vacio: Story = { name: 'Vacío', args: { empty: true } };
+/** Celular: el botón flotante sube por encima del aviso «Resumen copiado» (ronda 45) y se puede volver a tocar. */
+export const ResumenCopiadoMovil: Story = {
+  name: 'Resumen copiado · móvil',
+  globals: { platform: 'mobile' },
+  play: async ({ canvasElement, args }) => {
+    const first = frames(canvasElement)[0]!;
+    const fab = button(first, 'Copiar resumen')!;
+    await userEvent.click(fab);
+    expect(args.onCopySummary).toHaveBeenCalled();
+    const toast = await waitFor(() => {
+      const el = [...first.querySelectorAll<HTMLElement>('[role="status"]')].find((e) =>
+        e.textContent?.includes('Resumen copiado'),
+      );
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    await waitFor(() =>
+      expect(fab.getBoundingClientRect().bottom).toBeLessThanOrEqual(toast.getBoundingClientRect().top),
+    );
+  },
+};
+
+/** Cargando: filas en esqueleto, los totales con «–» y «Copiar resumen» deshabilitado. */
+export const Cargando: Story = {
+  args: { loading: true },
+  play: async ({ canvasElement }) => {
+    for (const frame of frames(canvasElement)) {
+      expect(frame.querySelector('[aria-label="Totales"]')!.textContent).toContain('–');
+      expect(button(frame, 'Copiar resumen')!.getAttribute('aria-disabled')).toBe('true');
+    }
+  },
+};
+
+/** Vacío: sin tabla ni totales, y «Copiar resumen» deshabilitado. */
+export const Vacio: Story = {
+  name: 'Vacío',
+  args: { empty: true },
+  play: async ({ canvasElement }) => {
+    for (const frame of frames(canvasElement)) {
+      expect(frame.querySelector('[aria-label="Totales"]')).toBeNull();
+      expect(frame.querySelector('[role="table"]')).toBeNull();
+    }
+  },
+};
 export const SinConexion: Story = { name: 'Sin conexión', args: { offline: true } };
 export const ErrorAlCargar: Story = { name: 'Error', args: { error: true } };

@@ -8,3 +8,4 @@ export {
   type ToastProviderProps,
   type ToastTone,
 } from './Toast';
+export { useToastLayout } from './toast-layout';
